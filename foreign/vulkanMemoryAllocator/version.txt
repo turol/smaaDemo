@@ -1,5 +1,8 @@
-commit 1d8f600fd424278486eade7ed3e877c99f0846b1
-Author: Adam Sawicki <adam.sawicki@amd.com>
-Date:   Mon May 12 13:42:18 2025 +0200
+commit e722e57c891a8fbe3cc73ca56c19dd76be242759
+Merge: 6d36dca 5d3862c
+Author: jlacroixAMD <45055644+jlacroixAMD@users.noreply.github.com>
+Date:   Mon Dec 1 08:53:43 2025 +0900
 
-    Version 3.3.0
+    Merge pull request #519 from sawickiap/master
+    
+    New updates to Vulkan Memory Allocator
