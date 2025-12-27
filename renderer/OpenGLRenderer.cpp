@@ -1010,6 +1010,7 @@ BufferHandle Renderer::createBuffer(BufferUsageSet usage, uint32_t size, const v
 
 	Buffer buffer;
 	glGenBuffers(1, &buffer.buffer);
+	LOG_TODO("choose target based on usage")
 	GLenum target = GL_UNIFORM_BUFFER;
 	glBindBuffer(target, buffer.buffer);
 	glBufferStorage(target, size, contents, bufferFlags);
@@ -1034,6 +1035,7 @@ BufferHandle Renderer::createEphemeralBuffer(BufferUsageSet usage, uint32_t size
 	if (impl->persistentMapInUse) {
 		memcpy(impl->persistentMapping + beginPtr, contents, size);
 	} else {
+		LOG_TODO("choose target based on usage")
 		GLenum target = GL_UNIFORM_BUFFER;
 		glBindBuffer(target, impl->ringBuffer);
 		glBufferSubData(target, beginPtr, size, contents);
