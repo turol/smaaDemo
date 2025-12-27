@@ -391,7 +391,7 @@ std::vector<char> RendererBase::loadSource(const std::string &name) {
 // increase this when the shader compiler options change
 // so that the same source generates a different SPV
 // or the cache json format changes
-const unsigned int shaderVersion = 155;
+const unsigned int shaderVersion = 156;
 
 
 // helper for storing in cache .json
@@ -923,6 +923,8 @@ compilationNeeded:
 				opt.RegisterLegalizationPasses(false);
 			}
 		}
+
+		opt.RegisterPass(spvtools::CreateCanonicalizeIdsPass());
 
 		bool success = opt.Run(&spirv[0], spirv.size(), &spirv, options);
 		if (!success) {
