@@ -206,6 +206,10 @@ vk::BufferUsageFlags vulkanBufferUsage(BufferUsageSet usage) {
 			flags |= vk::BufferUsageFlagBits::eIndexBuffer;
 			break;
 
+		case BufferUsage::IndirectParameter:
+			flags |= vk::BufferUsageFlagBits::eIndirectBuffer;
+			break;
+
 		case BufferUsage::Uniform:
 			flags |= vk::BufferUsageFlagBits::eUniformBuffer;
 			break;
@@ -1104,6 +1108,10 @@ BufferHandle Renderer::createBuffer(BufferUsageSet usage, uint32_t size, const v
 		if (!usage.test(u)) { return; }
 
 		switch (u) {
+		case BufferUsage::IndirectParameter:
+			op.semWaitMask |= vk::PipelineStageFlagBits::eDrawIndirect;
+			break;
+
 		case BufferUsage::Index:
 		case BufferUsage::Vertex:
 			op.semWaitMask |= vk::PipelineStageFlagBits::eVertexInput;
@@ -2555,6 +2563,10 @@ unsigned int RendererImpl::bufferAlignment(BufferUsageSet usage) {
 		switch (u) {
 		case BufferUsage::Index:
 			LOG_TODO("can we find something more accurate?")
+			alignment = std::max(alignment, 4u);
+			break;
+
+		case BufferUsage::IndirectParameter:
 			alignment = std::max(alignment, 4u);
 			break;
 

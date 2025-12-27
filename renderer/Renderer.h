@@ -360,6 +360,7 @@ enum class BlendFunc : uint8_t {
 
 enum class BufferUsage : uint8_t {
 	  Index
+	, IndirectParameter
 	, Uniform
 	, Storage
 	, Vertex
