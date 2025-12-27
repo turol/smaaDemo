@@ -460,6 +460,7 @@ class SMAADemo {
 	unsigned int                                      maxMSAAQuality          = 1;
 	ShaderLanguage                                    preferredShaderLanguage = ShaderLanguage::GLSL;
 	bool                                              useTexGather            = true;
+	bool                                              depthSamplingSupported  = true;
 
 	unsigned int                                      smaaQuality;
 	SMAAEdgeMethod                                    smaaEdgeMethod;
@@ -1378,6 +1379,16 @@ void SMAADemo::initRender() {
 	}
 
 	for (auto depth : depths) {
+		if (renderer.isRenderTargetFormatSupported(depth, true)) {
+			depthFormat = depth;
+			break;
+		}
+	}
+
+	if (depthFormat == Format::Invalid) {
+		// no depth format with linear sampling support, can't use predication
+		depthSamplingSupported = false;
+	for (auto depth : depths) {
 		if (renderer.isRenderTargetFormatSupported(depth, false)) {
 			depthFormat = depth;
 			break;
@@ -1385,6 +1396,7 @@ void SMAADemo::initRender() {
 	}
 	if (depthFormat == Format::Invalid) {
 		THROW_ERROR("no supported depth formats")
+	}
 	}
 	LOG("Using depth format {}", magic_enum::enum_name(depthFormat));
 
@@ -3055,6 +3067,11 @@ void SMAADemo::runAuto() {
 								smaaQuality = q;
 
 								for (auto e : magic_enum::enum_values<SMAAEdgeMethod>()) {
+									// skip depth sampling if not supported
+									if (e == SMAAEdgeMethod::Depth && !depthSamplingSupported) {
+										continue;
+									}
+
 									smaaEdgeMethod = e;
 
 									for (bool predication : { false, true }) {
@@ -3063,6 +3080,12 @@ void SMAADemo::runAuto() {
 										if (smaaEdgeMethod == SMAAEdgeMethod::Depth && predication) {
 											continue;
 										}
+
+										// skip predication if not supported
+										if (predication && !depthSamplingSupported) {
+											continue;
+										}
+
 										smaaPredication = predication;
 
 										for (bool gather : { true, false }) {
@@ -3592,6 +3615,7 @@ void SMAADemo::computeSMAAEdges(RenderPasses /* rp */, DemoRenderGraph::PassReso
 		}
 
 		if (smaaPredication && smaaEdgeMethod != SMAAEdgeMethod::Depth) {
+			assert(depthSamplingSupported);
 			macros.set("SMAA_PREDICATION", "1");
 		}
 
@@ -3618,6 +3642,7 @@ void SMAADemo::computeSMAAEdges(RenderPasses /* rp */, DemoRenderGraph::PassReso
 	edgeDS.globals     = renderer.createEphemeralBuffer({ BufferUsage::Uniform }, sizeof(ShaderDefines::Globals), &globals);
 
 	if (smaaEdgeMethod == SMAAEdgeMethod::Depth) {
+		assert(depthSamplingSupported);
 		edgeDS.color   = r.get(Rendertargets::MainDepth);
 	} else {
 		edgeDS.color   = r.get(input, Format::RGBA8);
@@ -3654,6 +3679,7 @@ void SMAADemo::renderSMAAEdges(RenderPasses rp, DemoRenderGraph::PassResources &
 		}
 
 		if (smaaPredication && smaaEdgeMethod != SMAAEdgeMethod::Depth) {
+			assert(depthSamplingSupported);
 			macros.set("SMAA_PREDICATION", "1");
 		}
 
@@ -3683,6 +3709,7 @@ void SMAADemo::renderSMAAEdges(RenderPasses rp, DemoRenderGraph::PassResources &
 	edgeDS.nearestSampler = nearestSampler;
 
 	if (smaaEdgeMethod == SMAAEdgeMethod::Depth) {
+		assert(depthSamplingSupported);
 		edgeDS.color         = r.get(Rendertargets::MainDepth);
 	} else {
 		edgeDS.color         = r.get(input, Format::RGBA8);
@@ -4130,6 +4157,10 @@ void SMAADemo::updateGUI(uint64_t elapsed) {
 				}
 			}
 
+			if (!depthSamplingSupported) {
+				ImGui::BeginDisabled();
+			}
+
 			ImGui::Checkbox("Predicated thresholding", &smaaPredication);
 
 			if (!smaaPredication) {
@@ -4149,13 +4180,20 @@ void SMAADemo::updateGUI(uint64_t elapsed) {
 				ImGui::EndDisabled();
 			}
 
+			if (!depthSamplingSupported) {
+				ImGui::EndDisabled();
+			}
+
 			{
 				ImGui::Text("SMAA edge detection");
+				LOG_TODO("disable depth button when depth sampling not supported")
 				auto newEdgeMethod = enumRadioButton(smaaEdgeMethod);
 				if (smaaEdgeMethod != newEdgeMethod) {
+					if (newEdgeMethod != SMAAEdgeMethod::Depth || depthSamplingSupported) {
 					smaaEdgeMethod = newEdgeMethod;
 					smaaPipelines.reset();
 					smaaComputePipelines.reset();
+					}
 				}
 			}
 
