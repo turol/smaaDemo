@@ -434,8 +434,8 @@ class SMAADemo {
 	// command line things
 	std::vector<std::string>                          imageFiles;
 
-	bool                                              recreateSwapchain = false;
-	bool                                              rebuildRG                     = true;
+	bool                                              recreateSwapchain       = false;
+	bool                                              rebuildRG               = true;
 	bool                                              keepGoing               = true;
 	bool                                              autoMode                = false;
 	LayoutUsage                                       layoutUsage             = LayoutUsage::Specific;
@@ -1388,15 +1388,15 @@ void SMAADemo::initRender() {
 	if (depthFormat == Format::Invalid) {
 		// no depth format with linear sampling support, can't use predication
 		depthSamplingSupported = false;
-	for (auto depth : depths) {
-		if (renderer.isRenderTargetFormatSupported(depth, false)) {
-			depthFormat = depth;
-			break;
+		for (auto depth : depths) {
+			if (renderer.isRenderTargetFormatSupported(depth, false)) {
+				depthFormat = depth;
+				break;
+			}
 		}
-	}
-	if (depthFormat == Format::Invalid) {
-		THROW_ERROR("no supported depth formats")
-	}
+		if (depthFormat == Format::Invalid) {
+			THROW_ERROR("no supported depth formats")
+		}
 	}
 	LOG("Using depth format {}", magic_enum::enum_name(depthFormat));
 
@@ -4190,9 +4190,9 @@ void SMAADemo::updateGUI(uint64_t elapsed) {
 				auto newEdgeMethod = enumRadioButton(smaaEdgeMethod);
 				if (smaaEdgeMethod != newEdgeMethod) {
 					if (newEdgeMethod != SMAAEdgeMethod::Depth || depthSamplingSupported) {
-					smaaEdgeMethod = newEdgeMethod;
-					smaaPipelines.reset();
-					smaaComputePipelines.reset();
+						smaaEdgeMethod = newEdgeMethod;
+						smaaPipelines.reset();
+						smaaComputePipelines.reset();
 					}
 				}
 			}
