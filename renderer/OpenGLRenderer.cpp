@@ -628,7 +628,12 @@ RendererImpl::RendererImpl(const RendererDesc &desc)
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, glMajor);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, glMinor);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, glAttr);
+
+	LOG_TODO("figure out why emscripten doesn't like sRGB")
+#ifndef __EMSCRIPTEN__
 	SDL_GL_SetAttribute(SDL_GL_FRAMEBUFFER_SRGB_CAPABLE, 1);
+#endif  // __EMSCRIPTEN__
+
 	bool wantKHRDebug = debug || tracing;
 	if (wantKHRDebug) {
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_DEBUG_FLAG);
