@@ -38,6 +38,148 @@ THE SOFTWARE.
 #include <glm/gtc/type_ptr.hpp> // glm::value_ptr
 
 
+#ifdef GL_GLEXT_PROTOTYPES
+// placeholders for emscripten
+
+
+HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glBindImageTexture(GLuint /* unit */, GLuint /* texture */, GLint /* level */, GLboolean /* layered */, GLint /* layer */, GLenum /* access */, GLenum /* format */) {
+	LOG_TODO("unimplemented")
+}
+
+
+HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glBindVertexBuffer(GLuint /* bindingindex */, GLuint /* buffer */, GLintptr /* offset */, GLsizei /* stride */) {
+	LOG_TODO("unimplemented")
+}
+
+
+HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glBufferStorage(GLenum /* target */, GLsizeiptr /* size */, const void * /* data */, GLbitfield /* flags */) {
+	LOG_TODO("unimplemented")
+}
+
+
+HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glClearTexImage(GLuint /* texture */, GLint /* level */, GLenum /* format */, GLenum /* type */, const void * /* data */) {
+	LOG_TODO("unimplemented")
+}
+
+
+HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glCreateSamplers(GLsizei /* n */, GLuint * /* samplers */) {
+	LOG_TODO("unimplemented")
+}
+
+
+HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glCreateTextures(GLenum /* target */, GLsizei /* n */, GLuint * /* samplers */) {
+	LOG_TODO("unimplemented")
+}
+
+
+HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glDispatchCompute(GLuint /* num_groups_x */, GLuint /* num_groups_y */, GLuint /* num_groups_z */) {
+#ifdef NDEBUG
+
+	HEDLEY_UNREACHABLE();
+
+#else  // NDEBUG
+
+	LOG_ERROR("Unsupported function {}", __FUNCTION__);
+
+#endif  // NDEBUG
+}
+
+
+HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glDrawElementsBaseVertex(GLenum /* mode */, GLsizei /* count */, GLenum /* type */, const void * /* indices */, GLint /* basevertex */) {
+	LOG_TODO("unimplemented")
+}
+
+
+HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glPopDebugGroup(void) {
+#ifdef NDEBUG
+
+	HEDLEY_UNREACHABLE();
+
+#else  // NDEBUG
+
+	LOG_ERROR("Unsupported function {}", __FUNCTION__);
+
+#endif  // NDEBUG
+}
+
+
+HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glPushDebugGroup(GLenum /* source */, GLuint /* id */, GLsizei /* length */, const GLchar * /* message */) {
+#ifdef NDEBUG
+
+	HEDLEY_UNREACHABLE();
+
+#else  // NDEBUG
+
+	LOG_ERROR("Unsupported function {}", __FUNCTION__);
+
+#endif  // NDEBUG
+}
+
+
+HEDLEY_ALWAYS_INLINE GLAPI void *APIENTRY glMapBufferRange(GLenum /* target */, GLintptr /* offset */, GLsizeiptr /* length */, GLbitfield /* access */) {
+#ifdef NDEBUG
+
+	HEDLEY_UNREACHABLE_RETURN(nullptr);
+
+#else  // NDEBUG
+
+	LOG_ERROR("Unsupported function {}", __FUNCTION__);
+	return nullptr;
+
+#endif  // NDEBUG
+}
+
+
+HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glObjectLabel(GLenum /* identifier */, GLuint /* name */, GLsizei /* length */, const GLchar * /* label */) {
+#ifdef NDEBUG
+
+	HEDLEY_UNREACHABLE();
+
+#else  // NDEBUG
+
+	LOG_ERROR("Unsupported function {}", __FUNCTION__);
+
+#endif  // NDEBUG
+}
+
+
+HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glTexStorage2DMultisample(GLenum /* target */, GLsizei /* levels */, GLenum /* internalformat */, GLsizei /* width */, GLsizei /* height */, GLboolean /* fixedsamplelocations */) {
+	LOG_TODO("unimplemented")
+}
+
+
+HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glTextureView(GLuint /* texture */, GLenum /* target */, GLuint /* origtexture */, GLenum /* internalformat */, GLuint /* minlevel */, GLuint /* numlevels */, GLuint /* minlayer */, GLuint /* numlayers */) {
+	LOG_TODO("unimplemented")
+}
+
+
+HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glVertexAttribBinding(GLuint /* attribindex */, GLuint /* bindingindex */) {
+	LOG_TODO("unimplemented")
+}
+
+
+HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glVertexAttribFormat(GLuint /* attribindex */, GLint /* size */, GLenum /* type */, GLboolean /* normalized */, GLuint /* relativeoffset */) {
+	LOG_TODO("unimplemented")
+}
+
+
+HEDLEY_ALWAYS_INLINE GLAPI GLboolean APIENTRY glUnmapBuffer(GLenum /* target */) {
+#ifdef NDEBUG
+
+	HEDLEY_UNREACHABLE_RETURN(true);
+
+#else  // NDEBUG
+
+	LOG_ERROR("Unsupported function {}", __FUNCTION__);
+	return true;
+
+#endif  // NDEBUG
+}
+
+
+#endif  // GL_GLEXT_PROTOTYPES
+
+
 namespace renderer {
 
 
