@@ -1348,7 +1348,7 @@ void SMAADemo::initRender() {
 		if (supported) {
 			supportedCount++;
 		}
-		LOG("AA method {}: {}", magic_enum::enum_name(a), supported ? "supported" : "not supported");
+		LOG("AA method {}: {}supported", magic_enum::enum_name(a), supported ? "" : "not ");
 	}
 
 	if (supportedCount == 0) {
