@@ -1217,8 +1217,7 @@ BufferHandle Renderer::createEphemeralBuffer(BufferUsageSet usage, uint32_t size
 	assert(size != 0);
 	assert(contents != nullptr);
 
-	LOG_TODO("use appropriate alignment")
-	LOG_TODO("need buffer usage flags for that")
+	LOG_TODO("use appropriate alignment based on usage")
 	unsigned int beginPtr = impl->ringBufferAllocate(size, std::max(impl->uboAlign, impl->ssboAlign));
 
 	if (impl->persistentMapInUse) {
