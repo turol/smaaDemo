@@ -1654,6 +1654,7 @@ test/gtx/gtx_spline.cpp
 test/gtx/gtx_string_cast.cpp
 test/gtx/gtx_structured_bindings.cpp
 test/gtx/gtx_texture.cpp
+test/gtx/gtx_transform2.cpp
 test/gtx/gtx_type_aligned.cpp
 test/gtx/gtx_type_trait.cpp
 test/gtx/gtx_vec_swizzle.cpp
