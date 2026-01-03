@@ -31,6 +31,8 @@ THE SOFTWARE.
 
 #include <spirv_glsl.hpp>
 
+#include <magic_enum/magic_enum_utility.hpp>
+
 #include "Renderer.h"
 #include "utils/Utils.h"
 #include "RendererInternal.h"
@@ -188,6 +190,47 @@ void GLAPIENTRY glDebugCallback(GLenum source, GLenum type, GLuint id, GLenum se
 
 static void pushString(std::vector<char> &v, std::string_view str) {
 	v.insert(v.end(), str.begin(), str.end());
+}
+
+
+static GLenum bufferTarget(BufferUsageSet usage) {
+	GLenum target = GL_NONE;
+
+	LOG_TODO("some buffers can have multiple usage bits, handle that")
+	magic_enum::enum_for_each<BufferUsage>([&] (auto u) {
+		// this is ugly but it makes the compiler check completeness of the switch
+		if (!usage.test(u)) { return; }
+
+		switch (u) {
+		case BufferUsage::Index:
+			assert(target == GL_NONE);
+			target = GL_ELEMENT_ARRAY_BUFFER;
+			break;
+
+		case BufferUsage::IndirectParameter:
+			assert(target == GL_NONE);
+			target = GL_DISPATCH_INDIRECT_BUFFER;
+			break;
+
+		case BufferUsage::Uniform:
+			assert(target == GL_NONE);
+			target = GL_UNIFORM_BUFFER;
+			break;
+
+		case BufferUsage::Storage:
+			assert(target == GL_NONE);
+			target = GL_SHADER_STORAGE_BUFFER;
+			break;
+
+		case BufferUsage::Vertex:
+			assert(target == GL_NONE);
+			target = GL_ARRAY_BUFFER;
+			break;
+		}
+	});
+
+	assert(target != GL_NONE);
+	return target;
 }
 
 
@@ -1157,8 +1200,7 @@ BufferHandle Renderer::createBuffer(BufferUsageSet usage, uint32_t size, const v
 
 	Buffer buffer;
 	glGenBuffers(1, &buffer.buffer);
-	LOG_TODO("choose target based on usage")
-	GLenum target = GL_UNIFORM_BUFFER;
+	GLenum target = bufferTarget(usage);
 	glBindBuffer(target, buffer.buffer);
 	glBufferStorage(target, size, contents, bufferFlags);
 	buffer.ringBufferAlloc = false;
@@ -1182,8 +1224,7 @@ BufferHandle Renderer::createEphemeralBuffer(BufferUsageSet usage, uint32_t size
 	if (impl->persistentMapInUse) {
 		memcpy(impl->persistentMapping + beginPtr, contents, size);
 	} else {
-		LOG_TODO("choose target based on usage")
-		GLenum target = GL_UNIFORM_BUFFER;
+		GLenum target = bufferTarget(usage);
 		glBindBuffer(target, impl->ringBuffer);
 		glBufferSubData(target, beginPtr, size, contents);
 	}
