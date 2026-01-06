@@ -238,6 +238,13 @@ std::vector<char> RendererImpl::spirv2glsl(std::string_view name, const ShaderMa
 	std::string src_ = glsl.compile();
 
 	std::vector<char> result;
+
+#ifdef __EMSCRIPTEN__
+	// chrome glsl requires #version to be the very first line
+	result.insert(result.end(), src_.begin(), src_.end());
+
+#endif  //  __EMSCRIPTEN__
+
 	{
 		size_t size = src_.size() + 3 + name.size() + 1;
 		for (const auto &macro : macros.impl) {
@@ -264,7 +271,12 @@ std::vector<char> RendererImpl::spirv2glsl(std::string_view name, const ShaderMa
 		}
 	}
 
+#ifndef __EMSCRIPTEN__
+
 	result.insert(result.end(), src_.begin(), src_.end());
+
+#endif  //  __EMSCRIPTEN__
+
 	return result;
 }
 
