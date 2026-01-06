@@ -955,6 +955,9 @@ RendererImpl::RendererImpl(const RendererDesc &desc)
 		}
 	}
 
+	// if tracing is on, disable persistent buffer because apitrace can't trace it
+	persistentMapInUse = !tracing;
+
 	LOG("Using SPIR-V target environment {}", magic_enum::enum_name(spirvEnvironment));
 	LOG("Using GLSL version {}", glslVersion);
 
@@ -1011,8 +1014,6 @@ void RendererImpl::recreateRingBuffer(unsigned int newSize) {
 	assert(ringBufPtr                == 0);
 	assert(persistentMapping         == nullptr);
 	unsigned int bufferFlags = 0;
-	// if tracing is on, disable persistent buffer because apitrace can't trace it
-	persistentMapInUse = !tracing;
 	ringBufSize        = newSize;
 
 	if (!persistentMapInUse) {
