@@ -906,9 +906,21 @@ RendererImpl::RendererImpl(const RendererDesc &desc)
 		glValues.emplace(x, temp);   \
 	}
 
+#ifdef __EMSCRIPTEN__
+
+	// not supported on emscripten
+	glValues.emplace(GL_MAX_COLOR_TEXTURE_SAMPLES, 1);
+	glValues.emplace(GL_MAX_DEPTH_TEXTURE_SAMPLES, 1);
+	glValues.emplace(GL_MAX_INTEGER_SAMPLES, 1);
+
+#else  // __EMSCRIPTEN__
+
 	GLVALUE(GL_MAX_COLOR_TEXTURE_SAMPLES)
 	GLVALUE(GL_MAX_DEPTH_TEXTURE_SAMPLES)
 	GLVALUE(GL_MAX_INTEGER_SAMPLES)
+
+#endif  // __EMSCRIPTEN__
+
 	GLVALUE(GL_MAX_TEXTURE_SIZE)
 	GLVALUE(GL_NUM_PROGRAM_BINARY_FORMATS)
 	GLVALUE(GL_NUM_SHADER_BINARY_FORMATS)
