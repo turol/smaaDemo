@@ -2413,11 +2413,15 @@ void Renderer::beginFrame() {
 	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 	glDepthMask(GL_TRUE);
 
+#ifndef __EMSCRIPTEN__
+
+	// webgl does not support this capability
 	if (impl->features.sRGBFramebuffer) {
 		glEnable(GL_FRAMEBUFFER_SRGB);
 	} else {
 		glDisable(GL_FRAMEBUFFER_SRGB);
 	}
+#endif  //  __EMSCRIPTEN__
 
 	glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
 	LOG_TODO("only clear depth/stencil if we have it")
@@ -2442,11 +2446,17 @@ void Renderer::presentFrame(RenderTargetHandle image, LayoutUsage /* layoutUsage
 
 	LOG_TODO("only disable scissor if enabled")
 	glDisable(GL_SCISSOR_TEST);
+
+#ifndef __EMSCRIPTEN__
+
+	// webgl does not support this capability
 	if (impl->features.sRGBFramebuffer) {
 		glEnable(GL_FRAMEBUFFER_SRGB);
 	} else {
 		glDisable(GL_FRAMEBUFFER_SRGB);
 	}
+
+#endif  //  __EMSCRIPTEN__
 
 	LOG_TODO("necessary? should do linear blit?")
 	assert(width  == impl->swapchainDesc.width);
@@ -2555,11 +2565,17 @@ void Renderer::beginRenderPass(RenderPassHandle rpHandle, FramebufferHandle fbHa
 	assert(fb.height > 0);
 
 	glBindFramebuffer(GL_FRAMEBUFFER, fb.fbo);
+
+#ifndef __EMSCRIPTEN__
+
+	// webgl does not support this capability
 	if (fb.sRGB) {
 		glEnable(GL_FRAMEBUFFER_SRGB);
 	} else {
 		glDisable(GL_FRAMEBUFFER_SRGB);
 	}
+
+#endif  //  __EMSCRIPTEN__
 
 	if (!impl->gles) {
 		if (fb.numSamples > 1) {
