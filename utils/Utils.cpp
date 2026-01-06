@@ -44,6 +44,7 @@ static FILE *logFile;
 void logInit() {
 	assert(!logFile);
 
+#ifndef __EMSCRIPTEN__
 	char *logFilePath = SDL_GetPrefPath("", "SMAADemo");
 	if (logFilePath == nullptr) {
 		THROW_ERROR("SDL_GetPrefPath failed")
@@ -53,6 +54,7 @@ void logInit() {
 	logFileName += "logfile.txt";
 	fmt::print("Logging to {}\n", logFileName);
 	logFile = fopen(logFileName.c_str(), "wb");
+#endif  // __EMSCRIPTEN__
 }
 
 
