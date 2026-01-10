@@ -2749,27 +2749,6 @@ void Renderer::bindGraphicsPipeline(GraphicsPipelineHandle pipeline) {
 		}
 	});
 
-	// set format on new attributes
-	const auto &attribs = p.desc.vertexAttribs;
-	forEachSetBit(newMask, [attribs] (uint32_t bit, uint32_t /* mask */ ) {
-		const auto &attr = attribs[bit];
-		bool normalized = false;
-		GLenum format = GL_NONE;
-		switch (attr.format) {
-		case VtxFormat::Float:
-			format = GL_FLOAT;
-			break;
-
-		case VtxFormat::UNorm8:
-			format = GL_UNSIGNED_BYTE;
-			normalized = true;
-			break;
-		}
-
-		glVertexAttribFormat(bit, attr.count, format, normalized ? GL_TRUE : GL_FALSE, attr.offset);
-		glVertexAttribBinding(bit, attr.bufBinding);
-	});
-
 	impl->currentPipeline = pipeline;
 }
 
@@ -2812,6 +2791,28 @@ void Renderer::bindVertexBuffer(unsigned int binding, BufferHandle handle) {
 	}
 	assert(std::holds_alternative<GraphicsPipelineHandle>(impl->currentPipeline));
 	const auto &p = impl->graphicsPipelines.get(std::get<GraphicsPipelineHandle>(impl->currentPipeline));
+
+	// set format on attributes
+	const auto &attribs = p.desc.vertexAttribs;
+	forEachSetBit(p.desc.vertexAttribMask, [attribs] (uint32_t bit, uint32_t /* mask */ ) {
+		const auto &attr = attribs[bit];
+		bool normalized = false;
+		GLenum format = GL_NONE;
+		switch (attr.format) {
+		case VtxFormat::Float:
+			format = GL_FLOAT;
+			break;
+
+		case VtxFormat::UNorm8:
+			format = GL_UNSIGNED_BYTE;
+			normalized = true;
+			break;
+		}
+
+		glVertexAttribFormat(bit, attr.count, format, normalized ? GL_TRUE : GL_FALSE, attr.offset);
+		glVertexAttribBinding(bit, attr.bufBinding);
+	});
+
 	glBindVertexBuffer(binding, buffer.buffer, buffer.offset, p.desc.vertexBuffers[binding].stride);
 }
 
