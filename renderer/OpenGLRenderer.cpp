@@ -1267,16 +1267,11 @@ BufferHandle Renderer::createBuffer(BufferUsageSet usage, uint32_t size, const v
 	assert(size != 0);
 	assert(contents != nullptr);
 
-	unsigned int bufferFlags = 0;
-	if (impl->tracing) {
-		bufferFlags |= GL_MAP_READ_BIT;
-	}
-
 	Buffer buffer;
 	glGenBuffers(1, &buffer.buffer);
 	GLenum target = bufferTarget(usage);
 	glBindBuffer(target, buffer.buffer);
-	glBufferStorage(target, size, contents, bufferFlags);
+	glBufferData(target, size, contents, GL_STATIC_DRAW);
 	buffer.ringBufferAlloc = false;
 	buffer.offset          = 0;
 	buffer.size            = size;
