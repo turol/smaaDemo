@@ -1131,7 +1131,7 @@ void RendererImpl::recreateRingBuffer(unsigned int newSize) {
 
 RendererImpl::~RendererImpl() {
 	if (bufferStrategy != BufferStrategy::Individual) {
-	assert(ringBuffer != 0);
+		assert(ringBuffer != 0);
 	}
 
 	// wait for all pending frames to finish
