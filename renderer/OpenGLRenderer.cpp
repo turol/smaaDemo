@@ -45,27 +45,67 @@ THE SOFTWARE.
 
 
 HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glBindImageTexture(GLuint /* unit */, GLuint /* texture */, GLint /* level */, GLboolean /* layered */, GLint /* layer */, GLenum /* access */, GLenum /* format */) {
-	LOG_TODO("unimplemented")
+#ifdef NDEBUG
+
+	HEDLEY_UNREACHABLE();
+
+#else  // NDEBUG
+
+	LOG_ERROR("Unsupported function {}", __FUNCTION__);
+
+#endif  // NDEBUG
 }
 
 
 HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glBufferStorage(GLenum /* target */, GLsizeiptr /* size */, const void * /* data */, GLbitfield /* flags */) {
-	LOG_TODO("unimplemented")
+#ifdef NDEBUG
+
+	HEDLEY_UNREACHABLE();
+
+#else  // NDEBUG
+
+	LOG_ERROR("Unsupported function {}", __FUNCTION__);
+
+#endif  // NDEBUG
 }
 
 
 HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glClearTexImage(GLuint /* texture */, GLint /* level */, GLenum /* format */, GLenum /* type */, const void * /* data */) {
-	LOG_TODO("unimplemented")
+#ifdef NDEBUG
+
+	HEDLEY_UNREACHABLE();
+
+#else  // NDEBUG
+
+	LOG_ERROR("Unsupported function {}", __FUNCTION__);
+
+#endif  // NDEBUG
 }
 
 
 HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glCreateSamplers(GLsizei /* n */, GLuint * /* samplers */) {
-	LOG_TODO("unimplemented")
+#ifdef NDEBUG
+
+	HEDLEY_UNREACHABLE();
+
+#else  // NDEBUG
+
+	LOG_ERROR("Unsupported function {}", __FUNCTION__);
+
+#endif  // NDEBUG
 }
 
 
 HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glCreateTextures(GLenum /* target */, GLsizei /* n */, GLuint * /* samplers */) {
-	LOG_TODO("unimplemented")
+#ifdef NDEBUG
+
+	HEDLEY_UNREACHABLE();
+
+#else  // NDEBUG
+
+	LOG_ERROR("Unsupported function {}", __FUNCTION__);
+
+#endif  // NDEBUG
 }
 
 
@@ -83,7 +123,15 @@ HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glDispatchCompute(GLuint /* num_groups_
 
 
 HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glDrawElementsBaseVertex(GLenum /* mode */, GLsizei /* count */, GLenum /* type */, const void * /* indices */, GLint /* basevertex */) {
-	LOG_TODO("unimplemented")
+#ifdef NDEBUG
+
+	HEDLEY_UNREACHABLE();
+
+#else  // NDEBUG
+
+	LOG_ERROR("Unsupported function {}", __FUNCTION__);
+
+#endif  // NDEBUG
 }
 
 
@@ -141,12 +189,28 @@ HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glObjectLabel(GLenum /* identifier */, 
 
 
 HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glTexStorage2DMultisample(GLenum /* target */, GLsizei /* levels */, GLenum /* internalformat */, GLsizei /* width */, GLsizei /* height */, GLboolean /* fixedsamplelocations */) {
-	LOG_TODO("unimplemented")
+#ifdef NDEBUG
+
+	HEDLEY_UNREACHABLE();
+
+#else  // NDEBUG
+
+	LOG_ERROR("Unsupported function {}", __FUNCTION__);
+
+#endif  // NDEBUG
 }
 
 
 HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glTextureView(GLuint /* texture */, GLenum /* target */, GLuint /* origtexture */, GLenum /* internalformat */, GLuint /* minlevel */, GLuint /* numlevels */, GLuint /* minlayer */, GLuint /* numlayers */) {
-	LOG_TODO("unimplemented")
+#ifdef NDEBUG
+
+	HEDLEY_UNREACHABLE();
+
+#else  // NDEBUG
+
+	LOG_ERROR("Unsupported function {}", __FUNCTION__);
+
+#endif  // NDEBUG
 }
 
 
