@@ -2792,10 +2792,17 @@ void Renderer::bindVertexBuffer(unsigned int binding, BufferHandle handle) {
 	assert(std::holds_alternative<GraphicsPipelineHandle>(impl->currentPipeline));
 	const auto &p = impl->graphicsPipelines.get(std::get<GraphicsPipelineHandle>(impl->currentPipeline));
 
+	glBindBuffer(GL_ARRAY_BUFFER, buffer.buffer);
+	size_t stride = p.desc.vertexBuffers[binding].stride;
+	size_t offset = buffer.offset;
+
 	// set format on attributes
 	const auto &attribs = p.desc.vertexAttribs;
-	forEachSetBit(p.desc.vertexAttribMask, [attribs] (uint32_t bit, uint32_t /* mask */ ) {
+	forEachSetBit(p.desc.vertexAttribMask, [&] (uint32_t bit, uint32_t /* mask */ ) {
 		const auto &attr = attribs[bit];
+		if (attr.bufBinding != binding) {
+			return;
+		}
 		bool normalized = false;
 		GLenum format = GL_NONE;
 		switch (attr.format) {
@@ -2809,11 +2816,8 @@ void Renderer::bindVertexBuffer(unsigned int binding, BufferHandle handle) {
 			break;
 		}
 
-		glVertexAttribFormat(bit, attr.count, format, normalized ? GL_TRUE : GL_FALSE, attr.offset);
-		glVertexAttribBinding(bit, attr.bufBinding);
+		glVertexAttribPointer(bit, attr.count, format, normalized ? GL_TRUE : GL_FALSE, stride, reinterpret_cast<const void *>(offset + attr.offset));
 	});
-
-	glBindVertexBuffer(binding, buffer.buffer, buffer.offset, p.desc.vertexBuffers[binding].stride);
 }
 
 
