@@ -745,7 +745,6 @@ struct RendererImpl : public RendererBase {
 	ResourceContainer<VertexShader, uint32_t, true>         vertexShaders;
 
 	GLuint                                                  ringBuffer          = 0;
-	bool                                                    persistentMapInUse  = false;
 	char                                                    *persistentMapping  = nullptr;
 
 	bool                                                    descriptorSetsDirty = true;

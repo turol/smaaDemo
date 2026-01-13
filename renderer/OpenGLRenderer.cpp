@@ -1029,7 +1029,9 @@ RendererImpl::RendererImpl(const RendererDesc &desc)
 	}
 
 	// if tracing is on, disable persistent buffer because apitrace can't trace it
-	persistentMapInUse = !tracing;
+	if (tracing) {
+		bufferStrategy = BufferStrategy::RingBuffer;
+	}
 
 	LOG("Using SPIR-V target environment {}", magic_enum::enum_name(spirvEnvironment));
 	LOG("Using GLSL version {}", glslVersion);
@@ -1048,6 +1050,20 @@ RendererImpl::RendererImpl(const RendererDesc &desc)
 
 void RendererImpl::recreateRingBuffer(unsigned int newSize) {
 	assert(newSize > 0);
+
+	bool persistentMapInUse = false;
+	switch (bufferStrategy) {
+	case BufferStrategy::RingBuffer:
+		break;
+
+	case BufferStrategy::MappedBuffer:
+		persistentMapInUse = true;
+		break;
+
+	case BufferStrategy::Individual:
+		return;
+	}
+
 	GLenum target = GL_UNIFORM_BUFFER;
 
 	// if buffer already exists, free it after it's no longer in use
@@ -1114,7 +1130,9 @@ void RendererImpl::recreateRingBuffer(unsigned int newSize) {
 
 
 RendererImpl::~RendererImpl() {
+	if (bufferStrategy != BufferStrategy::Individual) {
 	assert(ringBuffer != 0);
+	}
 
 	// wait for all pending frames to finish
 	waitForDeviceIdle();
@@ -1126,19 +1144,28 @@ RendererImpl::~RendererImpl() {
 	}
 	frames.clear();
 
+	switch (bufferStrategy) {
+	case BufferStrategy::RingBuffer:
+		assert(persistentMapping == nullptr);
+		glDeleteBuffers(1, &ringBuffer);
+		ringBuffer = 0;
+		break;
 
-	if (persistentMapInUse) {
+	case BufferStrategy::MappedBuffer: {
 		GLenum target = GL_UNIFORM_BUFFER;
 		glBindBuffer(target, ringBuffer);
 		glUnmapBuffer(target);
 		glBindBuffer(target, 0);
 		persistentMapping = nullptr;
-	} else {
-		assert(persistentMapping == nullptr);
-	}
+		glDeleteBuffers(1, &ringBuffer);
+		ringBuffer = 0;
+	} break;
 
-	glDeleteBuffers(1, &ringBuffer);
-	ringBuffer = 0;
+	case BufferStrategy::Individual:
+		assert(persistentMapping == nullptr);
+
+		break;
+	}
 
 	framebuffers.clearWith([](Framebuffer &fb) {
 		assert(fb.fbo != 0);
@@ -1286,23 +1313,41 @@ BufferHandle Renderer::createEphemeralBuffer(BufferUsageSet usage, uint32_t size
 	assert(size != 0);
 	assert(contents != nullptr);
 
+	GLenum target = bufferTarget(usage);
 	LOG_TODO("use appropriate alignment based on usage")
-	unsigned int beginPtr = impl->ringBufferAllocate(size, std::max(impl->uboAlign, impl->ssboAlign));
-
-	if (impl->persistentMapInUse) {
-		memcpy(impl->persistentMapping + beginPtr, contents, size);
-	} else {
-		GLenum target = bufferTarget(usage);
-		glBindBuffer(target, impl->ringBuffer);
-		glBufferSubData(target, beginPtr, size, contents);
-	}
 
 	Buffer buffer;
-	buffer.buffer          = impl->ringBuffer;
-	buffer.ringBufferAlloc = true;
-	buffer.offset          = beginPtr;
 	buffer.size            = size;
 	buffer.usage           = usage;
+
+	switch (impl->bufferStrategy) {
+	case BufferStrategy::RingBuffer: {
+		unsigned int beginPtr = impl->ringBufferAllocate(size, std::max(impl->uboAlign, impl->ssboAlign));
+		glBindBuffer(target, impl->ringBuffer);
+		glBufferSubData(target, beginPtr, size, contents);
+		buffer.buffer          = impl->ringBuffer;
+		buffer.ringBufferAlloc = true;
+		buffer.offset          = beginPtr;
+
+	} break;
+
+	case BufferStrategy::MappedBuffer: {
+		unsigned int beginPtr = impl->ringBufferAllocate(size, std::max(impl->uboAlign, impl->ssboAlign));
+		memcpy(impl->persistentMapping + beginPtr, contents, size);
+		buffer.buffer          = impl->ringBuffer;
+		buffer.ringBufferAlloc = true;
+		buffer.offset          = beginPtr;
+
+	} break;
+
+	case BufferStrategy::Individual: {
+		glGenBuffers(1, &buffer.buffer);
+		glBindBuffer(target, buffer.buffer);
+		glBufferData(target, size, contents, GL_DYNAMIC_DRAW);
+		buffer.ringBufferAlloc = false;
+		buffer.offset          = 0;
+	} break;
+	}
 
 	auto handle = impl->buffers.add(std::move(buffer));
 

@@ -43,6 +43,13 @@ THE SOFTWARE.
 namespace renderer {
 
 
+enum class BufferStrategy : uint8_t {
+	  RingBuffer
+	, MappedBuffer
+	, Individual
+};
+
+
 enum class ShaderStage : uint8_t {
 	  Vertex
 	, Fragment
@@ -342,6 +349,7 @@ struct RendererBase {
 	FramebufferHandle                                    currentFramebuffer;
 	PipelineHandle                                       currentPipeline           = std::nullopt;
 
+	BufferStrategy                                       bufferStrategy            = BufferStrategy::MappedBuffer;
 	unsigned int                                         ringBufSize               = 0;
 	unsigned int                                         ringBufPtr                = 0;
 	// we have synced with the GPU up to this ringbuffer index
