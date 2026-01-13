@@ -49,11 +49,6 @@ HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glBindImageTexture(GLuint /* unit */, G
 }
 
 
-HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glBindVertexBuffer(GLuint /* bindingindex */, GLuint /* buffer */, GLintptr /* offset */, GLsizei /* stride */) {
-	LOG_TODO("unimplemented")
-}
-
-
 HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glBufferStorage(GLenum /* target */, GLsizeiptr /* size */, const void * /* data */, GLbitfield /* flags */) {
 	LOG_TODO("unimplemented")
 }
@@ -151,16 +146,6 @@ HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glTexStorage2DMultisample(GLenum /* tar
 
 
 HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glTextureView(GLuint /* texture */, GLenum /* target */, GLuint /* origtexture */, GLenum /* internalformat */, GLuint /* minlevel */, GLuint /* numlevels */, GLuint /* minlayer */, GLuint /* numlayers */) {
-	LOG_TODO("unimplemented")
-}
-
-
-HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glVertexAttribBinding(GLuint /* attribindex */, GLuint /* bindingindex */) {
-	LOG_TODO("unimplemented")
-}
-
-
-HEDLEY_ALWAYS_INLINE GLAPI void APIENTRY glVertexAttribFormat(GLuint /* attribindex */, GLint /* size */, GLenum /* type */, GLboolean /* normalized */, GLuint /* relativeoffset */) {
 	LOG_TODO("unimplemented")
 }
 
