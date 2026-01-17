@@ -4591,6 +4591,7 @@ void SMAADemo::renderGUI(RenderPasses rp, DemoRenderGraph::PassResources & /* r 
 		int indexOffset  = 0;
 		for (int n = 0; n < drawData->CmdListsCount; n++) {
 			const ImDrawList* cmd_list = drawData->CmdLists[n];
+			assert(vertexOffset <= std::numeric_limits<ImDrawIdx>::max() - cmd_list->VtxBuffer.Size);
 			memcpy(&guiVertices[vertexOffset], cmd_list->VtxBuffer.Data, cmd_list->VtxBuffer.Size * sizeof(ImDrawVert));
 			memcpy(&guiIndices[indexOffset],   cmd_list->IdxBuffer.Data, cmd_list->IdxBuffer.Size * sizeof(ImDrawIdx));
 			vertexOffset += cmd_list->VtxBuffer.Size;
