@@ -1033,10 +1033,19 @@ RendererImpl::RendererImpl(const RendererDesc &desc)
 		}
 	}
 
+#ifdef __EMSCRIPTEN__
+
+	// webgl requires individual buffers
+	bufferStrategy = BufferStrategy::Individual;
+
+#else  //  __EMSCRIPTEN__
+
 	// if tracing is on, disable persistent buffer because apitrace can't trace it
 	if (tracing) {
 		bufferStrategy = BufferStrategy::RingBuffer;
 	}
+
+#endif  //  __EMSCRIPTEN__
 
 	LOG("Using SPIR-V target environment {}", magic_enum::enum_name(spirvEnvironment));
 	LOG("Using GLSL version {}", glslVersion);
