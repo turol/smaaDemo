@@ -4633,7 +4633,7 @@ void SMAADemo::renderGUI(RenderPasses rp, DemoRenderGraph::PassResources & /* r 
 
 					renderer.setScissorRect(static_cast<unsigned int>(pcmd->ClipRect.x), static_cast<unsigned int>(pcmd->ClipRect.y),
 						static_cast<unsigned int>(pcmd->ClipRect.z - pcmd->ClipRect.x), static_cast<unsigned int>(pcmd->ClipRect.w - pcmd->ClipRect.y));
-					renderer.drawIndexedVertexOffset(pcmd->ElemCount, indexOffset, 0);
+					renderer.drawIndexed(pcmd->ElemCount, indexOffset);
 				}
 				indexOffset  += pcmd->ElemCount;
 			}
