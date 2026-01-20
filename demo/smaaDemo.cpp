@@ -4593,7 +4593,9 @@ void SMAADemo::renderGUI(RenderPasses rp, DemoRenderGraph::PassResources & /* r 
 			const ImDrawList* cmd_list = drawData->CmdLists[n];
 			assert(vertexOffset <= std::numeric_limits<ImDrawIdx>::max() - cmd_list->VtxBuffer.Size);
 			memcpy(&guiVertices[vertexOffset], cmd_list->VtxBuffer.Data, cmd_list->VtxBuffer.Size * sizeof(ImDrawVert));
-			memcpy(&guiIndices[indexOffset],   cmd_list->IdxBuffer.Data, cmd_list->IdxBuffer.Size * sizeof(ImDrawIdx));
+			for (int i = 0; i < cmd_list->IdxBuffer.Size; i++) {
+                guiIndices[indexOffset + i] = cmd_list->IdxBuffer.Data[i] + vertexOffset;
+			}
 			vertexOffset += cmd_list->VtxBuffer.Size;
 			indexOffset  += cmd_list->IdxBuffer.Size;
 		}
@@ -4631,7 +4633,7 @@ void SMAADemo::renderGUI(RenderPasses rp, DemoRenderGraph::PassResources & /* r 
 
 					renderer.setScissorRect(static_cast<unsigned int>(pcmd->ClipRect.x), static_cast<unsigned int>(pcmd->ClipRect.y),
 						static_cast<unsigned int>(pcmd->ClipRect.z - pcmd->ClipRect.x), static_cast<unsigned int>(pcmd->ClipRect.w - pcmd->ClipRect.y));
-					renderer.drawIndexedVertexOffset(pcmd->ElemCount, indexOffset, vertexOffset);
+					renderer.drawIndexedVertexOffset(pcmd->ElemCount, indexOffset, 0);
 				}
 				indexOffset  += pcmd->ElemCount;
 			}
