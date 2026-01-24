@@ -2781,16 +2781,8 @@ void RendererImpl::recreateSwapchain() {
 	assert(swapchainImages.size() == frames.size());
 	assert(swapchainImages.size() == numImages);
 
-	vk::ImageViewCreateInfo info;
-	info.viewType                    = vk::ImageViewType::e2D;
-	info.format                      = surfaceFormat;
-	info.subresourceRange.aspectMask = vk::ImageAspectFlagBits::eColor;
-	info.subresourceRange.levelCount = 1;
-	info.subresourceRange.layerCount = 1;
 	for (unsigned int i = 0; i < numImages; i++) {
-		Frame &f    = frames.at(i);
-		f.image     = swapchainImages.at(i);
-		info.image  = f.image;
+		frames.at(i).image = swapchainImages.at(i);
 	}
 
 	swapchainDirty = false;
