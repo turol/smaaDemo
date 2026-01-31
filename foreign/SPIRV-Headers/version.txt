@@ -1,5 +1,9 @@
-commit 0a7f626a6ae86284a413d105b47a6fb413bf6c92
-Author: Jeff Bolz <jbolz@nvidia.com>
-Date:   Tue Dec 16 14:00:06 2025 -0600
+commit 04f10f650d514df88b76d25e83db360142c7b174
+Author: Piers Daniell <pdaniell@nvidia.com>
+Date:   Wed Jan 21 12:02:09 2026 -0700
 
-    SPV_EXT_long_vector (#560)
+    SPIR-V header changes for SPV_NV_push_constant_bank (#565)
+    
+    ---------
+    
+    Co-authored-by: Alan Baker <alanbaker@google.com>
