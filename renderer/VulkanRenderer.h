@@ -956,7 +956,6 @@ struct Frame : public FrameBase {
 	unsigned int                  usedRingBufPtr     = 0;
 	std::vector<BufferHandle>     ephemeralBuffers;
 	vk::Fence                     fence;
-	vk::Image                     image;
 	vk::DescriptorPool            dsPool;
 	vk::CommandPool               commandPool;
 	vk::CommandBuffer             commandBuffer;
@@ -973,7 +972,6 @@ struct Frame : public FrameBase {
 	~Frame() {
 		assert(ephemeralBuffers.empty());
 		assert(!fence);
-		assert(!image);
 		assert(!dsPool);
 		assert(!commandPool);
 		assert(!commandBuffer);
@@ -994,7 +992,6 @@ struct Frame : public FrameBase {
 	, usedRingBufPtr(other.usedRingBufPtr)
 	, ephemeralBuffers(std::move(other.ephemeralBuffers))
 	, fence(other.fence)
-	, image(other.image)
 	, dsPool(other.dsPool)
 	, commandPool(other.commandPool)
 	, commandBuffer(other.commandBuffer)
@@ -1004,7 +1001,6 @@ struct Frame : public FrameBase {
 	, deleteResources(std::move(other.deleteResources))
 	, uploads(std::move(other.uploads))
 	{
-		other.image            = vk::Image();
 		other.fence            = vk::Fence();
 		other.dsPool           = vk::DescriptorPool();
 		other.commandPool      = vk::CommandPool();
@@ -1021,10 +1017,6 @@ struct Frame : public FrameBase {
 
 	Frame &operator=(Frame &&other) noexcept
 	{
-		assert(!image);
-		image                = other.image;
-		other.image          = vk::Image();
-
 		assert(!fence);
 		fence                = other.fence;
 		other.fence          = vk::Fence();
@@ -1085,6 +1077,8 @@ struct RendererImpl : public RendererBase {
 	vk::Semaphore                                           frameAcquireSem;
 
 	std::vector<Frame>                                      frames;
+	std::vector<vk::Image>                                  swapchainImages;
+	int                                                     currentImageIdx = -1;
 
 	ResourceContainer<Buffer>                               buffers;
 	ResourceContainer<ComputePipeline>                      computePipelines;

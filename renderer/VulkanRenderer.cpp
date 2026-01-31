@@ -2684,9 +2684,6 @@ void RendererImpl::recreateSwapchain() {
 				assert(!f.fence);
 				f.fence = device.createFence(vk::FenceCreateInfo());
 
-				// we fill these in after we've created the swapchain
-				assert(!f.image);
-
 				assert(!f.dsPool);
 				f.dsPool = device.createDescriptorPool(dsInfo);
 
@@ -2772,19 +2769,13 @@ void RendererImpl::recreateSwapchain() {
 	vk::SwapchainKHR newSwapchain = device.createSwapchainKHR(swapchainCreateInfo);
 
 	if (swapchain) {
+		swapchainImages.clear();
 		device.destroySwapchainKHR(swapchain);
 	}
 	swapchain = newSwapchain;
 
-	std::vector<vk::Image> swapchainImages = device.getSwapchainImagesKHR(swapchain);
-	LOG_TODO("implementation doesn't have to obey size, should resize here")
-	assert(swapchainImages.size() == frames.size());
-	assert(swapchainImages.size() == numImages);
-
-	for (unsigned int i = 0; i < numImages; i++) {
-		frames.at(i).image = swapchainImages.at(i);
-	}
-
+	assert(swapchainImages.empty());
+	swapchainImages = device.getSwapchainImagesKHR(swapchain);
 	swapchainDirty = false;
 }
 
@@ -2882,9 +2873,13 @@ void Renderer::beginFrame() {
 		result = device.acquireNextImageKHR(impl->swapchain, impl->frameTimeoutNanos, impl->frameAcquireSem, vk::Fence(), &imageIdx);
 	}
 
-	assert(imageIdx < impl->frames.size());
-	impl->currentFrameIdx        = imageIdx;
+	assert(impl->currentImageIdx < 0);
+	impl->currentImageIdx  = imageIdx;
+	assert(impl->currentImageIdx >= 0);
+	assert(impl->currentImageIdx < static_cast<int>(impl->swapchainImages.size()));
 
+	impl->currentFrameIdx  = impl->frameNum % impl->frames.size();
+	assert(impl->currentFrameIdx < impl->frames.size());
 	auto &frame            = impl->frames.at(impl->currentFrameIdx);
 
 	// frames are a ringbuffer
@@ -2956,7 +2951,8 @@ void Renderer::presentFrame(RenderTargetHandle rtHandle, LayoutUsage layoutUsage
 	assert(frame.acquireSem);
 	assert(frame.renderDoneSem);
 
-	vk::Image image        = frame.image;
+	assert(impl->currentImageIdx >= 0);
+	vk::Image image            = impl->swapchainImages.at(impl->currentImageIdx);
 	vk::ImageLayout srcLayout  = vk::ImageLayout::eTransferSrcOptimal;
 	vk::ImageLayout destLayout = vk::ImageLayout::eTransferDstOptimal;
 
@@ -3108,7 +3104,8 @@ void Renderer::presentFrame(RenderTargetHandle rtHandle, LayoutUsage layoutUsage
 	presentInfo.pWaitSemaphores    = &frame.renderDoneSem;
 	presentInfo.swapchainCount     = 1;
 	presentInfo.pSwapchains        = &impl->swapchain;
-	presentInfo.pImageIndices      = &impl->currentFrameIdx;
+	uint32_t imageIdx              = impl->currentImageIdx;
+	presentInfo.pImageIndices      = &imageIdx;
 
 	auto presentResult = impl->queue.presentKHR(&presentInfo);
 	if (presentResult == vk::Result::eSuccess) {
@@ -3149,6 +3146,7 @@ void Renderer::presentFrame(RenderTargetHandle rtHandle, LayoutUsage layoutUsage
 		frame.uploads = std::move(impl->uploads);
 	}
 	impl->frameNum++;
+	impl->currentImageIdx = -1;
 }
 
 
@@ -3433,9 +3431,6 @@ void RendererImpl::deleteFrameInternal(Frame &f) {
 	assert(f.fence);
 	device.destroyFence(f.fence);
 	f.fence = vk::Fence();
-
-	// owned by swapchain, don't delete
-	f.image = vk::Image();
 
 	assert(f.dsPool);
 	device.destroyDescriptorPool(f.dsPool);
