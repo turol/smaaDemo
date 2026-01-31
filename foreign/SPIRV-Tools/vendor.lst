@@ -986,6 +986,9 @@ test/diff/diff_files/OpExtInst_in_dst_only_src.spvasm
 test/diff/diff_files/OpExtInst_in_src_only_autogen.cpp
 test/diff/diff_files/OpExtInst_in_src_only_dst.spvasm
 test/diff/diff_files/OpExtInst_in_src_only_src.spvasm
+test/diff/diff_files/OpExtInst_in_variables_autogen.cpp
+test/diff/diff_files/OpExtInst_in_variables_dst.spvasm
+test/diff/diff_files/OpExtInst_in_variables_src.spvasm
 test/diff/diff_files/OpTypeForwardPointer_basic_autogen.cpp
 test/diff/diff_files/OpTypeForwardPointer_basic_dst.spvasm
 test/diff/diff_files/OpTypeForwardPointer_basic_src.spvasm
@@ -1586,6 +1589,7 @@ test/val/val_entry_point_test.cpp
 test/val/val_explicit_reserved_test.cpp
 test/val/val_ext_inst_debug_test.cpp
 test/val/val_ext_inst_test.cpp
+test/val/val_extension_spv_ext_descriptor_heap.cpp
 test/val/val_extension_spv_intel_function_variants.cpp
 test/val/val_extension_spv_intel_inline_assembly.cpp
 test/val/val_extension_spv_khr_bit_instructions_test.cpp
