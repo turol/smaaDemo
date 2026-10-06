@@ -1094,10 +1094,12 @@ test/diff/diff_test_utils.h
 test/diff/lcs_test.cpp
 test/enum_set_test.cpp
 test/enum_string_mapping_test.cpp
+test/ext_inst.arm_experimental_ml_operations_test.cpp
 test/ext_inst.arm_motion_engine_test.cpp
 test/ext_inst.cldebug100_test.cpp
 test/ext_inst.debuginfo_test.cpp
 test/ext_inst.glsl_test.cpp
+test/ext_inst.graph_debuginfo_test.cpp
 test/ext_inst.non_semantic_test.cpp
 test/ext_inst.opencl_test.cpp
 test/ext_inst.tosa_test.cpp
@@ -1368,6 +1370,7 @@ test/opt/constants_test.cpp
 test/opt/control_dependence.cpp
 test/opt/convert_relaxed_to_half_test.cpp
 test/opt/convert_to_sampled_image_test.cpp
+test/opt/coop_matrix_decode_vector_opt_test.cpp
 test/opt/copy_prop_array_test.cpp
 test/opt/dataflow.cpp
 test/opt/dead_branch_elim_test.cpp
@@ -1602,6 +1605,7 @@ test/val/val_extension_spv_ext_descriptor_heap.cpp
 test/val/val_extension_spv_intel_arbitrary_precision_integers_test.cpp
 test/val/val_extension_spv_intel_function_variants.cpp
 test/val/val_extension_spv_intel_inline_assembly.cpp
+test/val/val_extension_spv_intel_predicated_io_test.cpp
 test/val/val_extension_spv_khr_abort_test.cpp
 test/val/val_extension_spv_khr_bit_instructions_test.cpp
 test/val/val_extension_spv_khr_expect_assume_test.cpp
@@ -1624,6 +1628,7 @@ test/val/val_invalid_type_test.cpp
 test/val/val_layout_test.cpp
 test/val/val_limits_test.cpp
 test/val/val_literals_test.cpp
+test/val/val_location_rollover_test.cpp
 test/val/val_logical_pointers_test.cpp
 test/val/val_logicals_test.cpp
 test/val/val_memory_semantics_test.cpp
@@ -1639,6 +1644,7 @@ test/val/val_primitives_test.cpp
 test/val/val_ray_query_test.cpp
 test/val/val_ray_tracing_reorder_test.cpp
 test/val/val_ray_tracing_test.cpp
+test/val/val_shader_debug_info_test.cpp
 test/val/val_small_type_uses_test.cpp
 test/val/val_ssa_test.cpp
 test/val/val_state_test.cpp
