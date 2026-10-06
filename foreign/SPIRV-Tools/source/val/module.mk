@@ -34,6 +34,7 @@ FILES:= \
 	validate_derivatives.cpp \
 	validate_dot_product.cpp \
 	validate_execution_limitations.cpp \
+	validate_explicit_layout.cpp \
 	validate_extensions.cpp \
 	validate_function.cpp \
 	validate_graph.cpp \

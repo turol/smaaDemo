@@ -31,6 +31,7 @@ FILES:= \
 	const_folding_rules.cpp \
 	convert_to_half_pass.cpp \
 	convert_to_sampled_image_pass.cpp \
+	convert_to_untyped.cpp \
 	copy_prop_arrays.cpp \
 	dead_branch_elim_pass.cpp \
 	dead_insert_elim_pass.cpp \
