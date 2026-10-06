@@ -70,6 +70,7 @@ FILES:= \
 	invocation_interlock_placement_pass.cpp \
 	ir_context.cpp \
 	ir_loader.cpp \
+	legalize_multidim_array_pass.cpp \
 	licm_pass.cpp \
 	liveness.cpp \
 	local_access_chain_convert_pass.cpp \

@@ -32,10 +32,12 @@ FILES:= \
 	validate_debug.cpp \
 	validate_decorations.cpp \
 	validate_derivatives.cpp \
+	validate_dot_product.cpp \
 	validate_execution_limitations.cpp \
 	validate_extensions.cpp \
 	validate_function.cpp \
 	validate_graph.cpp \
+	validate_group.cpp \
 	validate_id.cpp \
 	validate_image.cpp \
 	validate_instruction.cpp \
@@ -51,6 +53,7 @@ FILES:= \
 	validate_misc.cpp \
 	validate_mode_setting.cpp \
 	validate_non_uniform.cpp \
+	validate_pipe.cpp \
 	validate_primitives.cpp \
 	validate_ray_query.cpp \
 	validate_ray_tracing.cpp \

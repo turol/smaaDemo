@@ -1,17 +1,5 @@
-commit fbe4f3ad913c44fe8700545f8ffe35d1382b7093
-Author: Steven Perron <stevenperron@google.com>
-Date:   Thu Jan 22 14:45:19 2026 -0500
+commit 0539c81f69a3daeb706fd3477dca61435b475156
+Author: Alan Harrison <33062996+AlanHarrisonAMD@users.noreply.github.com>
+Date:   Wed Apr 29 13:02:58 2026 -0400
 
-    [OPT] Process debug scope instructions of debug value instructions (#6510)
-    
-    When we create a debug value from a debug scope instruction in ADCE, we
-    add the new instruction directly to the live set. This by passes the
-    code that processes the operands of the new instructions to make sure
-    they are all live.
-    
-    We do the same thing when a debug value is modify to have an undef. In
-    that case we have bespoke code to process some of this accociated code,
-    but it misses the debug scope. I replace the bespoke processing by
-    adding it to the worklist.
-    
-    Fixes #6508
+    Handle OpAbortKHR in spvOpcodeIsAbort (#6661)
