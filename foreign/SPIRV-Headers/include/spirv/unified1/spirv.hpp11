@@ -10,7 +10,7 @@
 // the Binary Section of the SPIR-V specification.
 
 // Enumeration tokens for SPIR-V, in various styles:
-//   C, C++, C++11, JSON, Lua, Python, C#, D, Beef
+//   C, C++, C++11, JSON, Lua, Python, C#, Java, D, Beef
 // 
 // - C will have tokens with a "Spv" prefix, e.g.: SpvSourceLanguageGLSL
 // - C++ will have tokens in the "spv" name space, e.g.: spv::SourceLanguageGLSL
@@ -19,6 +19,8 @@
 // - Python will use dictionaries, e.g.: spv['SourceLanguage']['GLSL']
 // - C# will use enum classes in the Specification class located in the "Spv" namespace,
 //     e.g.: Spv.Specification.SourceLanguage.GLSL
+// - Java will use enum classes in the Spv class in the org.khronos.spv package,
+//     e.g.: Spv.SourceLanguage.GLSL
 // - D will have tokens under the "spv" module, e.g: spv.SourceLanguage.GLSL
 // - Beef will use enum classes in the Specification class located in the "Spv" namespace,
 //     e.g.: Spv.Specification.SourceLanguage.GLSL
@@ -160,6 +162,8 @@ enum class ExecutionMode : unsigned {
     RoundingModeRTZ = 4463,
     NonCoherentTileAttachmentReadQCOM = 4489,
     TileShadingRateQCOM = 4490,
+    SubgroupSizeHalfQCOM = 4507,
+    SubgroupSizeFullQCOM = 4508,
     EarlyAndLateFragmentTestsAMD = 5017,
     StencilRefReplacingEXT = 5027,
     CoalescingAMDX = 5069,
@@ -589,6 +593,7 @@ enum class Decoration : unsigned {
     BindlessImageNV = 5399,
     BoundSamplerNV = 5400,
     BoundImageNV = 5401,
+    CooperativeMatrixTransposeEXT = 5440,
     SIMTCallINTEL = 5599,
     ReferencedIndirectlyINTEL = 5602,
     ClobberINTEL = 5607,
@@ -698,6 +703,7 @@ enum class Decoration : unsigned {
     ConditionalINTEL = 6247,
     CacheControlLoadINTEL = 6442,
     CacheControlStoreINTEL = 6443,
+    IntrinsicSAMSUNG = 7040,
     Max = 0x7fffffff,
 };
 
@@ -852,6 +858,7 @@ enum class BuiltIn : unsigned {
     HitLSSRadiiNV = 5421,
     ClusterIDNV = 5436,
     CullMaskKHR = 6021,
+    DeviceBarrierValidINTEL = 6186,
     Max = 0x7fffffff,
 };
 
@@ -1195,7 +1202,11 @@ enum class Capability : unsigned {
     TileShadingQCOM = 4495,
     CooperativeMatrixConversionQCOM = 4496,
     TextureBlockMatch2QCOM = 4498,
+    BFloat16MulAddQCOM = 4504,
+    SubgroupSizeQCOM = 4506,
     MultipleWaitQueuesQCOM = 4539,
+    ImageGatherLinearQCOM = 4543,
+    ImageGatherExtendedModesQCOM = 4544,
     Float16ImageAMD = 5008,
     ImageGatherBiasLodAMD = 5009,
     FragmentMaskAMD = 5010,
@@ -1293,13 +1304,17 @@ enum class Capability : unsigned {
     PushConstantBanksNV = 5423,
     LongVectorEXT = 5425,
     Shader64BitIndexingEXT = 5426,
+    CooperativeMatrixConversionsEXT = 5429,
+    CooperativeMatrixReductionsEXT = 5430,
     CooperativeMatrixReductionsNV = 5430,
     CooperativeMatrixConversionsNV = 5431,
+    CooperativeMatrixPerElementOperationsEXT = 5432,
     CooperativeMatrixPerElementOperationsNV = 5432,
     CooperativeMatrixTensorAddressingNV = 5433,
     CooperativeMatrixBlockLoadsNV = 5434,
     CooperativeVectorTrainingNV = 5435,
     RayTracingClusterAccelerationStructureNV = 5437,
+    CooperativeMatrixGetCoordinateEXT = 5438,
     TensorAddressingNV = 5439,
     CooperativeMatrixDecodeVectorNV = 5447,
     SubgroupShuffleINTEL = 5568,
@@ -1397,9 +1412,11 @@ enum class Capability : unsigned {
     FPGALatencyControlINTEL = 6171,
     FPGAArgumentInterfacesALTERA = 6174,
     FPGAArgumentInterfacesINTEL = 6174,
+    DeviceBarrierINTEL = 6185,
     GlobalVariableHostAccessINTEL = 6187,
     GlobalVariableFPGADecorationsALTERA = 6189,
     GlobalVariableFPGADecorationsINTEL = 6189,
+    SubgroupBitcastShuffleINTEL = 6207,
     SubgroupBufferPrefetchINTEL = 6220,
     Subgroup2DBlockIOINTEL = 6228,
     Subgroup2DBlockTransformINTEL = 6229,
@@ -1421,6 +1438,7 @@ enum class Capability : unsigned {
     DotProductFloat16AccFloat16VALVE = 6913,
     DotProductBFloat16AccVALVE = 6914,
     DotProductFloat8AccFloat32VALVE = 6915,
+    IntrinsicSAMSUNG = 7041,
     Max = 0x7fffffff,
 };
 
@@ -1741,6 +1759,14 @@ enum class ComponentType : unsigned {
     UnsignedInt8PackedNV = 1000491001,
     FloatE4M3NV = 1000491002,
     FloatE5M2NV = 1000491003,
+    Max = 0x7fffffff,
+};
+
+enum class GatherModes : unsigned {
+    Gather4x1QCOM = 0,
+    GatherDQCOM = 1,
+    GatherH2QCOM = 2,
+    GatherV2QCOM = 3,
     Max = 0x7fffffff,
 };
 
@@ -2164,9 +2190,11 @@ enum class Op : unsigned {
     OpImageBlockMatchWindowSADQCOM = 4501,
     OpImageBlockMatchGatherSSDQCOM = 4502,
     OpImageBlockMatchGatherSADQCOM = 4503,
+    OpBFloat16MulAddQCOM = 4505,
     OpCompositeConstructCoopMatQCOM = 4540,
     OpCompositeExtractCoopMatQCOM = 4541,
     OpExtractSubArrayQCOM = 4542,
+    OpImageGatherQCOM = 4545,
     OpGroupIAddNonUniformAMD = 5000,
     OpGroupFAddNonUniformAMD = 5001,
     OpGroupFMinNonUniformAMD = 5002,
@@ -2239,6 +2267,7 @@ enum class Op : unsigned {
     OpCooperativeVectorReduceSumAccumulateNV = 5291,
     OpCooperativeVectorMatrixMulAddNV = 5292,
     OpCooperativeMatrixConvertNV = 5293,
+    OpCooperativeMatrixConvertUseEXT = 5293,
     OpEmitMeshTasksEXT = 5294,
     OpSetMeshOutputsEXT = 5295,
     OpGroupNonUniformPartitionEXT = 5296,
@@ -2303,11 +2332,14 @@ enum class Op : unsigned {
     OpCooperativeMatrixStoreNV = 5360,
     OpCooperativeMatrixMulAddNV = 5361,
     OpCooperativeMatrixLengthNV = 5362,
+    OpCooperativeMatrixGetCoordinateEXT = 5363,
     OpBeginInvocationInterlockEXT = 5364,
     OpEndInvocationInterlockEXT = 5365,
+    OpCooperativeMatrixReduceEXT = 5366,
     OpCooperativeMatrixReduceNV = 5366,
     OpCooperativeMatrixLoadTensorNV = 5367,
     OpCooperativeMatrixStoreTensorNV = 5368,
+    OpCooperativeMatrixPerElementOpEXT = 5369,
     OpCooperativeMatrixPerElementOpNV = 5369,
     OpTypeTensorLayoutNV = 5370,
     OpTypeTensorViewNV = 5371,
@@ -2639,6 +2671,7 @@ enum class Op : unsigned {
     OpTaskSequenceReleaseINTEL = 6166,
     OpTypeTaskSequenceALTERA = 6199,
     OpTypeTaskSequenceINTEL = 6199,
+    OpSubgroupBitcastShuffleINTEL = 6208,
     OpSubgroupBlockPrefetchINTEL = 6221,
     OpSubgroup2DBlockLoadINTEL = 6231,
     OpSubgroup2DBlockLoadTransformINTEL = 6232,
@@ -3098,9 +3131,11 @@ inline void HasResultAndType(Op opcode, bool *hasResult, bool *hasResultType) {
     case Op::OpImageBlockMatchWindowSADQCOM: *hasResult = true; *hasResultType = true; break;
     case Op::OpImageBlockMatchGatherSSDQCOM: *hasResult = true; *hasResultType = true; break;
     case Op::OpImageBlockMatchGatherSADQCOM: *hasResult = true; *hasResultType = true; break;
+    case Op::OpBFloat16MulAddQCOM: *hasResult = true; *hasResultType = true; break;
     case Op::OpCompositeConstructCoopMatQCOM: *hasResult = true; *hasResultType = true; break;
     case Op::OpCompositeExtractCoopMatQCOM: *hasResult = true; *hasResultType = true; break;
     case Op::OpExtractSubArrayQCOM: *hasResult = true; *hasResultType = true; break;
+    case Op::OpImageGatherQCOM: *hasResult = true; *hasResultType = true; break;
     case Op::OpGroupIAddNonUniformAMD: *hasResult = true; *hasResultType = true; break;
     case Op::OpGroupFAddNonUniformAMD: *hasResult = true; *hasResultType = true; break;
     case Op::OpGroupFMinNonUniformAMD: *hasResult = true; *hasResultType = true; break;
@@ -3171,7 +3206,7 @@ inline void HasResultAndType(Op opcode, bool *hasResult, bool *hasResultType) {
     case Op::OpCooperativeVectorOuterProductAccumulateNV: *hasResult = false; *hasResultType = false; break;
     case Op::OpCooperativeVectorReduceSumAccumulateNV: *hasResult = false; *hasResultType = false; break;
     case Op::OpCooperativeVectorMatrixMulAddNV: *hasResult = true; *hasResultType = true; break;
-    case Op::OpCooperativeMatrixConvertNV: *hasResult = true; *hasResultType = true; break;
+    case Op::OpCooperativeMatrixConvertUseEXT: *hasResult = true; *hasResultType = true; break;
     case Op::OpEmitMeshTasksEXT: *hasResult = false; *hasResultType = false; break;
     case Op::OpSetMeshOutputsEXT: *hasResult = false; *hasResultType = false; break;
     case Op::OpGroupNonUniformPartitionEXT: *hasResult = true; *hasResultType = true; break;
@@ -3232,12 +3267,13 @@ inline void HasResultAndType(Op opcode, bool *hasResult, bool *hasResultType) {
     case Op::OpCooperativeMatrixStoreNV: *hasResult = false; *hasResultType = false; break;
     case Op::OpCooperativeMatrixMulAddNV: *hasResult = true; *hasResultType = true; break;
     case Op::OpCooperativeMatrixLengthNV: *hasResult = true; *hasResultType = true; break;
+    case Op::OpCooperativeMatrixGetCoordinateEXT: *hasResult = true; *hasResultType = true; break;
     case Op::OpBeginInvocationInterlockEXT: *hasResult = false; *hasResultType = false; break;
     case Op::OpEndInvocationInterlockEXT: *hasResult = false; *hasResultType = false; break;
-    case Op::OpCooperativeMatrixReduceNV: *hasResult = true; *hasResultType = true; break;
+    case Op::OpCooperativeMatrixReduceEXT: *hasResult = true; *hasResultType = true; break;
     case Op::OpCooperativeMatrixLoadTensorNV: *hasResult = true; *hasResultType = true; break;
     case Op::OpCooperativeMatrixStoreTensorNV: *hasResult = false; *hasResultType = false; break;
-    case Op::OpCooperativeMatrixPerElementOpNV: *hasResult = true; *hasResultType = true; break;
+    case Op::OpCooperativeMatrixPerElementOpEXT: *hasResult = true; *hasResultType = true; break;
     case Op::OpTypeTensorLayoutNV: *hasResult = true; *hasResultType = false; break;
     case Op::OpTypeTensorViewNV: *hasResult = true; *hasResultType = false; break;
     case Op::OpCreateTensorLayoutNV: *hasResult = true; *hasResultType = true; break;
@@ -3524,6 +3560,7 @@ inline void HasResultAndType(Op opcode, bool *hasResult, bool *hasResultType) {
     case Op::OpTaskSequenceGetALTERA: *hasResult = true; *hasResultType = true; break;
     case Op::OpTaskSequenceReleaseALTERA: *hasResult = false; *hasResultType = false; break;
     case Op::OpTypeTaskSequenceALTERA: *hasResult = true; *hasResultType = false; break;
+    case Op::OpSubgroupBitcastShuffleINTEL: *hasResult = true; *hasResultType = true; break;
     case Op::OpSubgroupBlockPrefetchINTEL: *hasResult = false; *hasResultType = false; break;
     case Op::OpSubgroup2DBlockLoadINTEL: *hasResult = false; *hasResultType = false; break;
     case Op::OpSubgroup2DBlockLoadTransformINTEL: *hasResult = false; *hasResultType = false; break;
@@ -3678,6 +3715,8 @@ inline const char* ExecutionModeToString(ExecutionMode value) {
     case ExecutionMode::RoundingModeRTZ: return "RoundingModeRTZ";
     case ExecutionMode::NonCoherentTileAttachmentReadQCOM: return "NonCoherentTileAttachmentReadQCOM";
     case ExecutionMode::TileShadingRateQCOM: return "TileShadingRateQCOM";
+    case ExecutionMode::SubgroupSizeHalfQCOM: return "SubgroupSizeHalfQCOM";
+    case ExecutionMode::SubgroupSizeFullQCOM: return "SubgroupSizeFullQCOM";
     case ExecutionMode::EarlyAndLateFragmentTestsAMD: return "EarlyAndLateFragmentTestsAMD";
     case ExecutionMode::StencilRefReplacingEXT: return "StencilRefReplacingEXT";
     case ExecutionMode::CoalescingAMDX: return "CoalescingAMDX";
@@ -4035,6 +4074,7 @@ inline const char* DecorationToString(Decoration value) {
     case Decoration::BindlessImageNV: return "BindlessImageNV";
     case Decoration::BoundSamplerNV: return "BoundSamplerNV";
     case Decoration::BoundImageNV: return "BoundImageNV";
+    case Decoration::CooperativeMatrixTransposeEXT: return "CooperativeMatrixTransposeEXT";
     case Decoration::SIMTCallINTEL: return "SIMTCallINTEL";
     case Decoration::ReferencedIndirectlyINTEL: return "ReferencedIndirectlyINTEL";
     case Decoration::ClobberINTEL: return "ClobberINTEL";
@@ -4101,6 +4141,7 @@ inline const char* DecorationToString(Decoration value) {
     case Decoration::ConditionalINTEL: return "ConditionalINTEL";
     case Decoration::CacheControlLoadINTEL: return "CacheControlLoadINTEL";
     case Decoration::CacheControlStoreINTEL: return "CacheControlStoreINTEL";
+    case Decoration::IntrinsicSAMSUNG: return "IntrinsicSAMSUNG";
     default: return "Unknown";
     }
 }
@@ -4235,6 +4276,7 @@ inline const char* BuiltInToString(BuiltIn value) {
     case BuiltIn::HitLSSRadiiNV: return "HitLSSRadiiNV";
     case BuiltIn::ClusterIDNV: return "ClusterIDNV";
     case BuiltIn::CullMaskKHR: return "CullMaskKHR";
+    case BuiltIn::DeviceBarrierValidINTEL: return "DeviceBarrierValidINTEL";
     default: return "Unknown";
     }
 }
@@ -4398,7 +4440,11 @@ inline const char* CapabilityToString(Capability value) {
     case Capability::TileShadingQCOM: return "TileShadingQCOM";
     case Capability::CooperativeMatrixConversionQCOM: return "CooperativeMatrixConversionQCOM";
     case Capability::TextureBlockMatch2QCOM: return "TextureBlockMatch2QCOM";
+    case Capability::BFloat16MulAddQCOM: return "BFloat16MulAddQCOM";
+    case Capability::SubgroupSizeQCOM: return "SubgroupSizeQCOM";
     case Capability::MultipleWaitQueuesQCOM: return "MultipleWaitQueuesQCOM";
+    case Capability::ImageGatherLinearQCOM: return "ImageGatherLinearQCOM";
+    case Capability::ImageGatherExtendedModesQCOM: return "ImageGatherExtendedModesQCOM";
     case Capability::Float16ImageAMD: return "Float16ImageAMD";
     case Capability::ImageGatherBiasLodAMD: return "ImageGatherBiasLodAMD";
     case Capability::FragmentMaskAMD: return "FragmentMaskAMD";
@@ -4473,13 +4519,15 @@ inline const char* CapabilityToString(Capability value) {
     case Capability::PushConstantBanksNV: return "PushConstantBanksNV";
     case Capability::LongVectorEXT: return "LongVectorEXT";
     case Capability::Shader64BitIndexingEXT: return "Shader64BitIndexingEXT";
-    case Capability::CooperativeMatrixReductionsNV: return "CooperativeMatrixReductionsNV";
+    case Capability::CooperativeMatrixConversionsEXT: return "CooperativeMatrixConversionsEXT";
+    case Capability::CooperativeMatrixReductionsEXT: return "CooperativeMatrixReductionsEXT";
     case Capability::CooperativeMatrixConversionsNV: return "CooperativeMatrixConversionsNV";
-    case Capability::CooperativeMatrixPerElementOperationsNV: return "CooperativeMatrixPerElementOperationsNV";
+    case Capability::CooperativeMatrixPerElementOperationsEXT: return "CooperativeMatrixPerElementOperationsEXT";
     case Capability::CooperativeMatrixTensorAddressingNV: return "CooperativeMatrixTensorAddressingNV";
     case Capability::CooperativeMatrixBlockLoadsNV: return "CooperativeMatrixBlockLoadsNV";
     case Capability::CooperativeVectorTrainingNV: return "CooperativeVectorTrainingNV";
     case Capability::RayTracingClusterAccelerationStructureNV: return "RayTracingClusterAccelerationStructureNV";
+    case Capability::CooperativeMatrixGetCoordinateEXT: return "CooperativeMatrixGetCoordinateEXT";
     case Capability::TensorAddressingNV: return "TensorAddressingNV";
     case Capability::CooperativeMatrixDecodeVectorNV: return "CooperativeMatrixDecodeVectorNV";
     case Capability::SubgroupShuffleINTEL: return "SubgroupShuffleINTEL";
@@ -4551,8 +4599,10 @@ inline const char* CapabilityToString(Capability value) {
     case Capability::FPMaxErrorINTEL: return "FPMaxErrorINTEL";
     case Capability::FPGALatencyControlALTERA: return "FPGALatencyControlALTERA";
     case Capability::FPGAArgumentInterfacesALTERA: return "FPGAArgumentInterfacesALTERA";
+    case Capability::DeviceBarrierINTEL: return "DeviceBarrierINTEL";
     case Capability::GlobalVariableHostAccessINTEL: return "GlobalVariableHostAccessINTEL";
     case Capability::GlobalVariableFPGADecorationsALTERA: return "GlobalVariableFPGADecorationsALTERA";
+    case Capability::SubgroupBitcastShuffleINTEL: return "SubgroupBitcastShuffleINTEL";
     case Capability::SubgroupBufferPrefetchINTEL: return "SubgroupBufferPrefetchINTEL";
     case Capability::Subgroup2DBlockIOINTEL: return "Subgroup2DBlockIOINTEL";
     case Capability::Subgroup2DBlockTransformINTEL: return "Subgroup2DBlockTransformINTEL";
@@ -4574,6 +4624,7 @@ inline const char* CapabilityToString(Capability value) {
     case Capability::DotProductFloat16AccFloat16VALVE: return "DotProductFloat16AccFloat16VALVE";
     case Capability::DotProductBFloat16AccVALVE: return "DotProductBFloat16AccVALVE";
     case Capability::DotProductFloat8AccFloat32VALVE: return "DotProductFloat8AccFloat32VALVE";
+    case Capability::IntrinsicSAMSUNG: return "IntrinsicSAMSUNG";
     default: return "Unknown";
     }
 }
@@ -4767,6 +4818,16 @@ inline const char* ComponentTypeToString(ComponentType value) {
     case ComponentType::UnsignedInt8PackedNV: return "UnsignedInt8PackedNV";
     case ComponentType::FloatE4M3NV: return "FloatE4M3NV";
     case ComponentType::FloatE5M2NV: return "FloatE5M2NV";
+    default: return "Unknown";
+    }
+}
+
+inline const char* GatherModesToString(GatherModes value) {
+    switch (value) {
+    case GatherModes::Gather4x1QCOM: return "Gather4x1QCOM";
+    case GatherModes::GatherDQCOM: return "GatherDQCOM";
+    case GatherModes::GatherH2QCOM: return "GatherH2QCOM";
+    case GatherModes::GatherV2QCOM: return "GatherV2QCOM";
     default: return "Unknown";
     }
 }
@@ -5186,9 +5247,11 @@ inline const char* OpToString(Op value) {
     case Op::OpImageBlockMatchWindowSADQCOM: return "OpImageBlockMatchWindowSADQCOM";
     case Op::OpImageBlockMatchGatherSSDQCOM: return "OpImageBlockMatchGatherSSDQCOM";
     case Op::OpImageBlockMatchGatherSADQCOM: return "OpImageBlockMatchGatherSADQCOM";
+    case Op::OpBFloat16MulAddQCOM: return "OpBFloat16MulAddQCOM";
     case Op::OpCompositeConstructCoopMatQCOM: return "OpCompositeConstructCoopMatQCOM";
     case Op::OpCompositeExtractCoopMatQCOM: return "OpCompositeExtractCoopMatQCOM";
     case Op::OpExtractSubArrayQCOM: return "OpExtractSubArrayQCOM";
+    case Op::OpImageGatherQCOM: return "OpImageGatherQCOM";
     case Op::OpGroupIAddNonUniformAMD: return "OpGroupIAddNonUniformAMD";
     case Op::OpGroupFAddNonUniformAMD: return "OpGroupFAddNonUniformAMD";
     case Op::OpGroupFMinNonUniformAMD: return "OpGroupFMinNonUniformAMD";
@@ -5320,12 +5383,13 @@ inline const char* OpToString(Op value) {
     case Op::OpCooperativeMatrixStoreNV: return "OpCooperativeMatrixStoreNV";
     case Op::OpCooperativeMatrixMulAddNV: return "OpCooperativeMatrixMulAddNV";
     case Op::OpCooperativeMatrixLengthNV: return "OpCooperativeMatrixLengthNV";
+    case Op::OpCooperativeMatrixGetCoordinateEXT: return "OpCooperativeMatrixGetCoordinateEXT";
     case Op::OpBeginInvocationInterlockEXT: return "OpBeginInvocationInterlockEXT";
     case Op::OpEndInvocationInterlockEXT: return "OpEndInvocationInterlockEXT";
-    case Op::OpCooperativeMatrixReduceNV: return "OpCooperativeMatrixReduceNV";
+    case Op::OpCooperativeMatrixReduceEXT: return "OpCooperativeMatrixReduceEXT";
     case Op::OpCooperativeMatrixLoadTensorNV: return "OpCooperativeMatrixLoadTensorNV";
     case Op::OpCooperativeMatrixStoreTensorNV: return "OpCooperativeMatrixStoreTensorNV";
-    case Op::OpCooperativeMatrixPerElementOpNV: return "OpCooperativeMatrixPerElementOpNV";
+    case Op::OpCooperativeMatrixPerElementOpEXT: return "OpCooperativeMatrixPerElementOpEXT";
     case Op::OpTypeTensorLayoutNV: return "OpTypeTensorLayoutNV";
     case Op::OpTypeTensorViewNV: return "OpTypeTensorViewNV";
     case Op::OpCreateTensorLayoutNV: return "OpCreateTensorLayoutNV";
@@ -5612,6 +5676,7 @@ inline const char* OpToString(Op value) {
     case Op::OpTaskSequenceGetALTERA: return "OpTaskSequenceGetALTERA";
     case Op::OpTaskSequenceReleaseALTERA: return "OpTaskSequenceReleaseALTERA";
     case Op::OpTypeTaskSequenceALTERA: return "OpTypeTaskSequenceALTERA";
+    case Op::OpSubgroupBitcastShuffleINTEL: return "OpSubgroupBitcastShuffleINTEL";
     case Op::OpSubgroupBlockPrefetchINTEL: return "OpSubgroupBlockPrefetchINTEL";
     case Op::OpSubgroup2DBlockLoadINTEL: return "OpSubgroup2DBlockLoadINTEL";
     case Op::OpSubgroup2DBlockLoadTransformINTEL: return "OpSubgroup2DBlockLoadTransformINTEL";
