@@ -1,9 +1,5 @@
-commit 04f10f650d514df88b76d25e83db360142c7b174
-Author: Piers Daniell <pdaniell@nvidia.com>
-Date:   Wed Jan 21 12:02:09 2026 -0700
+commit b3cabddafa58f437e2824094f267931d530e62ad
+Author: Wooyoung Kim <wooykim@qti.qualcomm.com>
+Date:   Thu Jul 2 14:03:10 2026 -0700
 
-    SPIR-V header changes for SPV_NV_push_constant_bank (#565)
-    
-    ---------
-    
-    Co-authored-by: Alan Baker <alanbaker@google.com>
+    SPV_QCOM_multiple_wait_queues (#595)
