@@ -1,8 +1,8 @@
-commit e626a72bc2321cd320e953a0ccf1584cad60f363
-Merge: bbb27a5 1ac318b
+commit c87183a77d67f7d37e3d2d1b7eaac5e7c695e4f0
+Merge: e626a72 1798053
 Author: Yann Collet <Cyan4973@users.noreply.github.com>
-Date:   Sun Dec 29 12:58:19 2024 -0800
+Date:   Fri Sep 18 17:29:23 2026 -0700
 
-    Merge pull request #991 from Cyan4973/dev
+    Merge pull request #1151 from Cyan4973/dev
     
-    v0.8.3
+    v0.8.4
