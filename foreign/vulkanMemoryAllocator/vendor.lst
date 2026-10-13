@@ -3,6 +3,7 @@
 .github/workflows/static_code_analysis.yaml
 .github/workflows/windows.yaml
 .gitignore
+AGENTS.md
 CHANGELOG.md
 CMakeLists.txt
 Doxyfile
@@ -10,7 +11,7 @@ LICENSE.txt
 README.md
 bin/Shader.frag.spv
 bin/Shader.vert.spv
-bin/VmaSample_Release_vs2022.exe
+bin/VmaSample_Release_vs2026.exe
 docs/.nojekyll
 docs/gfx/Aliasing.png
 docs/gfx/Linear_allocator_1_algo_default.png
@@ -30,6 +31,7 @@ docs/html/choosing_memory_type.html
 docs/html/classes.html
 docs/html/clipboard.js
 docs/html/closed.png
+docs/html/codefolding.js
 docs/html/configuration.html
 docs/html/cookie.js
 docs/html/custom_memory_pools.html

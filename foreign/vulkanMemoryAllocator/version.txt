@@ -1,8 +1,8 @@
-commit e722e57c891a8fbe3cc73ca56c19dd76be242759
-Merge: 6d36dca 5d3862c
+commit 3aa921224c154a0d2c43912bc88e1c42ce1f7607
+Merge: e386068 eb744ea
 Author: jlacroixAMD <45055644+jlacroixAMD@users.noreply.github.com>
-Date:   Mon Dec 1 08:53:43 2025 +0900
+Date:   Fri Jun 5 07:46:05 2026 +0900
 
-    Merge pull request #519 from sawickiap/master
+    Merge pull request #535 from sawickiap/master
     
-    New updates to Vulkan Memory Allocator
+    Version 3.4.0
