@@ -49,17 +49,20 @@ struct magic_enum::customize::enum_range<Color> {
   static constexpr bool is_flags = true;
 };
 
-enum class Numbers : int {
-  none = 0,
-  one = 1 << 1,
-  two = 1 << 2,
-  three = 1 << 3,
-  many = 1 << 30,
-};
-template <>
-struct magic_enum::customize::enum_range<Numbers> {
-  static constexpr bool is_flags = true;
-};
+namespace Namespace {
+    enum class Numbers : int {
+        none = 0,
+        one = 1 << 1,
+        two = 1 << 2,
+        three = 1 << 3,
+        many = 1 << 30,
+    };
+    auto magic_enum_define_range_adl(Numbers)
+    {
+      return magic_enum::customize::adl_info().flag<true>();
+    }
+}
+using Namespace::Numbers;
 
 enum Directions : std::uint64_t {
   NoDirection = 0,
@@ -91,6 +94,24 @@ struct magic_enum::customize::enum_range<number> {
   static constexpr bool is_flags = true;
 };
 
+enum CStyleFlags {
+    CStyleFlags_A = 1 << 0,
+    CStyleFlags_B = 1 << 1,
+    CStyleFlags_C = 1 << 2,
+    CStyleFlags_D = 1 << 3,
+    CStyleFlags_E = 1 << 4,
+    CStyleFlags_F = 1 << 5,
+    CStyleFlags_G = 1 << 6,
+    CStyleFlags_H = 1 << 7,
+    CStyleFlags_I = 1 << 8,
+};
+
+template <>
+struct magic_enum::customize::enum_range<CStyleFlags> {
+    static constexpr bool is_flags = true;
+    static constexpr auto prefix_length = sizeof("CStyleFlags_")-1;
+};
+
 #include <magic_enum/magic_enum.hpp>
 #include <magic_enum/magic_enum_fuse.hpp>
 
@@ -110,12 +131,26 @@ TEST_CASE("enum_cast") {
     REQUIRE_FALSE(enum_cast<Color>("None").has_value());
 
     REQUIRE(enum_flags_cast<Color&>("GREEN").value() == Color::GREEN);
-    REQUIRE(enum_flags_cast<Color>("blue", [](char lhs, char rhs) { return std::tolower(lhs) == std::tolower(rhs); }).value() == Color::BLUE);
-    REQUIRE(enum_flags_cast<Color&>("blue|RED", [](char lhs, char rhs) { return std::tolower(lhs) == std::tolower(rhs); }).value() == (Color::BLUE | Color::RED));
+    REQUIRE(enum_flags_cast<Color>("blue", '|', [](char lhs, char rhs) { return std::tolower(lhs) == std::tolower(rhs); }).value() == Color::BLUE);
+    REQUIRE(enum_flags_cast<Color&>("blue|RED", '|', [](char lhs, char rhs) { return std::tolower(lhs) == std::tolower(rhs); }).value() == (Color::BLUE | Color::RED));
     REQUIRE(enum_flags_cast<Color&>("GREEN|RED").value() == (Color::GREEN | Color::RED));
     REQUIRE(enum_flags_cast<Color&>("GREEN|RED|RED").value() == (Color::GREEN | Color::RED));
     REQUIRE_FALSE(enum_flags_cast<Color&>("GREEN|RED|None").has_value());
     REQUIRE_FALSE(enum_flags_cast<Color>("None").has_value());
+
+    REQUIRE(enum_flags_cast<CStyleFlags>("A|B|C|D").value() == (CStyleFlags_A | CStyleFlags_B | CStyleFlags_C | CStyleFlags_D));
+    REQUIRE(enum_flags_cast<CStyleFlags>("a|e|f", '|', [](char lhs, char rhs) { return std::tolower(lhs) == std::tolower(rhs); }).value() == (CStyleFlags_A | CStyleFlags_E | CStyleFlags_F));
+    REQUIRE_FALSE(enum_flags_cast<CStyleFlags>("blue|E|F|C", '|', [](char lhs, char rhs) { return std::tolower(lhs) == std::tolower(rhs); }).has_value());
+    REQUIRE(enum_flags_cast<CStyleFlags>("H|I|F|F|F").value() == (CStyleFlags_H | CStyleFlags_I | CStyleFlags_F));
+    REQUIRE(enum_flags_cast<CStyleFlags>("E|B|C|A").value() == (CStyleFlags_A | CStyleFlags_B | CStyleFlags_C | CStyleFlags_E));
+
+    // Test custom separator
+    REQUIRE(enum_flags_cast<Color>("GREEN,RED", ',').value() == (Color::GREEN | Color::RED));
+    REQUIRE(enum_flags_cast<Color>("GREEN,RED,BLUE", ',').value() == (Color::GREEN | Color::RED | Color::BLUE));
+    REQUIRE(enum_flags_cast<Color>("red,green", ',', [](char lhs, char rhs) { return std::tolower(lhs) == std::tolower(rhs); }).value() == (Color::RED | Color::GREEN));
+    REQUIRE_FALSE(enum_flags_cast<Color>("GREEN,RED,None", ',').has_value());
+    REQUIRE(enum_flags_cast<CStyleFlags>("A,B,C", ',').value() == (CStyleFlags_A | CStyleFlags_B | CStyleFlags_C));
+
 
     constexpr auto no = enum_cast<Numbers>("one");
     REQUIRE(no.value() == Numbers::one);
@@ -313,12 +348,17 @@ TEST_CASE("enum_contains") {
     REQUIRE_FALSE(enum_contains<Color>("None"));
 
     REQUIRE(enum_flags_contains<Color&>("GREEN"));
-    REQUIRE(enum_flags_contains<Color>("blue", [](char lhs, char rhs) { return std::tolower(lhs) == std::tolower(rhs); }));
-    REQUIRE(enum_flags_contains<Color>("blue|RED", [](char lhs, char rhs) { return std::tolower(lhs) == std::tolower(rhs); }));
+    REQUIRE(enum_flags_contains<Color>("blue", '|', [](char lhs, char rhs) { return std::tolower(lhs) == std::tolower(rhs); }));
+    REQUIRE(enum_flags_contains<Color>("blue|RED", '|', [](char lhs, char rhs) { return std::tolower(lhs) == std::tolower(rhs); }));
     REQUIRE(enum_flags_contains<Color>("GREEN|RED"));
     REQUIRE(enum_flags_contains<Color>("GREEN|RED|RED"));
     REQUIRE_FALSE(enum_flags_contains<Color>("GREEN|RED|None"));
     REQUIRE_FALSE(enum_flags_contains<Color>("None"));
+
+    // Test custom separator
+    REQUIRE(enum_flags_contains<Color>("GREEN,RED", ','));
+    REQUIRE(enum_flags_contains<Color>("green,red", ',', [](char lhs, char rhs) { return std::tolower(lhs) == std::tolower(rhs); }));
+    REQUIRE_FALSE(enum_flags_contains<Color>("GREEN,RED,None", ','));
 
     constexpr auto no = std::string_view{"one"};
     REQUIRE(enum_contains<Numbers>(no));
@@ -504,6 +544,15 @@ TEST_CASE("enum_flags_name") {
   REQUIRE(enum_flags_name(number::four) == "four");
   REQUIRE(nto_name == "one|three");
   REQUIRE(enum_flags_name(static_cast<number>(0)).empty());
+
+  REQUIRE(enum_flags_name(CStyleFlags_A | CStyleFlags_B | CStyleFlags_C | CStyleFlags_D) == "A|B|C|D");
+
+  // Test custom separator
+  REQUIRE(enum_flags_name(Color::RED | Color::GREEN, ',') == "RED,GREEN");
+  REQUIRE(enum_flags_name(Color::RED | Color::GREEN | Color::BLUE, ',') == "RED,GREEN,BLUE");
+  REQUIRE(enum_flags_name(Numbers::many | Numbers::two, ',') == "two,many");
+  REQUIRE(enum_flags_name(Directions::Right | Directions::Up | Directions::Left | Directions::Down, ',') == "Left,Down,Up,Right");
+  REQUIRE(enum_flags_name(CStyleFlags_A | CStyleFlags_B | CStyleFlags_C, ',') == "A,B,C");
 }
 
 TEST_CASE("enum_names") {
