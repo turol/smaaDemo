@@ -719,6 +719,8 @@ SMAADemo::SMAADemo()
 #ifndef IMGUI_DISABLE
 	memset(imageFileName, 0, inputTextBufferSize);
 	memset(clipboardText, 0, inputTextBufferSize);
+
+    LOG_TODO("implementations for ImGuiPlatformIO DrawCallback_ResetRenderState DrawCallback_SetSamplerLinear DrawCallback_SetSamplerNearest")
 #endif  // IMGUI_DISABLE
 }
 
@@ -4618,7 +4620,7 @@ void SMAADemo::renderGUI(RenderPasses rp, DemoRenderGraph::PassResources & /* r 
 			for (int cmd_i = 0; cmd_i < cmd_list->CmdBuffer.Size; cmd_i++) {
 				const ImDrawCmd* pcmd = &cmd_list->CmdBuffer[cmd_i];
 				if (pcmd->UserCallback) {
-					LOG_TODO("this probably does nothing useful for us")
+					LOG_TODO("need this for the new imgui 1.92.8 callbacks")
 					assert(false);
 
 					pcmd->UserCallback(cmd_list, pcmd);
