@@ -1,5 +1,5 @@
-commit 6d910d5487d11ca567b61c7824b0c78c569d62f0
+commit 6ded5230d043aa32c755e65c910c2af5002fb9f9
 Author: ocornut <omar@miracleworld.net>
-Date:   Thu Nov 20 17:25:43 2025 +0100
+Date:   Tue Feb 17 18:21:37 2026 +0100
 
-    Version 1.92.5
+    Changelog formatting amends
