@@ -4484,6 +4484,7 @@ void SMAADemo::renderGUI(RenderPasses rp, DemoRenderGraph::PassResources & /* r 
 	auto drawData = ImGui::GetDrawData();
 	assert(drawData->Valid);
 
+	assert(drawData->CmdLists.Size == drawData->CmdListsCount);
 	if (drawData->CmdLists.Size > 0) {
 		assert(!drawData->CmdLists.empty());
 		assert(drawData->TotalVtxCount >  0);
