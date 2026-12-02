@@ -1,8 +1,8 @@
-commit 3aa921224c154a0d2c43912bc88e1c42ce1f7607
-Merge: e386068 eb744ea
+commit 0f1a757da579831283413295cc7f3b47eb521c77
+Merge: bfb2ca9 eed66f3
 Author: jlacroixAMD <45055644+jlacroixAMD@users.noreply.github.com>
-Date:   Fri Jun 5 07:46:05 2026 +0900
+Date:   Mon Oct 26 11:59:40 2026 +0900
 
-    Merge pull request #535 from sawickiap/master
+    Merge pull request #550 from sawickiap/master
     
-    Version 3.4.0
+    Release version 3.5.0
