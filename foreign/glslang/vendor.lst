@@ -33,7 +33,7 @@ SPIRV/InReadableOrder.cpp
 SPIRV/Logger.cpp
 SPIRV/Logger.h
 SPIRV/NonSemanticDebugPrintf.h
-SPIRV/NonSemanticShaderDebugInfo100.h
+SPIRV/NonSemanticShaderDebugInfo.h
 SPIRV/SpvBuilder.cpp
 SPIRV/SpvBuilder.h
 SPIRV/SpvPostProcess.cpp
@@ -407,6 +407,7 @@ Test/baseResults/hlsl.array.multidim.frag.out
 Test/baseResults/hlsl.assoc.frag.out
 Test/baseResults/hlsl.attribute.expression.comp.out
 Test/baseResults/hlsl.attribute.frag.out
+Test/baseResults/hlsl.attribute.nonident.negative.frag.out
 Test/baseResults/hlsl.attributeC11.frag.out
 Test/baseResults/hlsl.attributeGlobalBuffer.frag.out
 Test/baseResults/hlsl.automap.frag.out
@@ -416,6 +417,15 @@ Test/baseResults/hlsl.basic.geom.out
 Test/baseResults/hlsl.boolConv.vert.out
 Test/baseResults/hlsl.buffer-offsets.comp.out
 Test/baseResults/hlsl.buffer.frag.out
+Test/baseResults/hlsl.buffer.interlocked.error.frag.out
+Test/baseResults/hlsl.buffer.load.error.frag.out
+Test/baseResults/hlsl.buffer.load2.error.frag.out
+Test/baseResults/hlsl.buffer.load3.error.frag.out
+Test/baseResults/hlsl.buffer.load4.error.frag.out
+Test/baseResults/hlsl.buffer.store.error.frag.out
+Test/baseResults/hlsl.buffer.store2.error.frag.out
+Test/baseResults/hlsl.buffer.store3.error.frag.out
+Test/baseResults/hlsl.buffer.store4.error.frag.out
 Test/baseResults/hlsl.buffer_ref_parameter.comp.out
 Test/baseResults/hlsl.calculatelod.dx10.frag.out
 Test/baseResults/hlsl.calculatelodunclamped.dx10.frag.out
@@ -460,6 +470,7 @@ Test/baseResults/hlsl.deadFunctionMissingBody.vert.out
 Test/baseResults/hlsl.depthGreater.frag.out
 Test/baseResults/hlsl.depthLess.frag.out
 Test/baseResults/hlsl.discard.frag.out
+Test/baseResults/hlsl.do.nested.error.frag.out
 Test/baseResults/hlsl.doLoop.frag.out
 Test/baseResults/hlsl.domain.1.tese.out
 Test/baseResults/hlsl.domain.2.tese.out
@@ -483,6 +494,7 @@ Test/baseResults/hlsl.flattenSubset.frag.out
 Test/baseResults/hlsl.flattenSubset2.frag.out
 Test/baseResults/hlsl.float1.frag.out
 Test/baseResults/hlsl.float4.frag.out
+Test/baseResults/hlsl.for.nested.error.frag.out
 Test/baseResults/hlsl.forLoop.frag.out
 Test/baseResults/hlsl.format.rwtexture.frag.out
 Test/baseResults/hlsl.frag.out
@@ -517,9 +529,12 @@ Test/baseResults/hlsl.hull.ctrlpt-2.tesc.out
 Test/baseResults/hlsl.hull.void.tesc.out
 Test/baseResults/hlsl.identifier.sample.frag.out
 Test/baseResults/hlsl.if.frag.out
+Test/baseResults/hlsl.if.nested.error.frag.out
 Test/baseResults/hlsl.imagefetch-subvec4.comp.out
 Test/baseResults/hlsl.imageload-subvec4.comp.out
 Test/baseResults/hlsl.implicitBool.frag.out
+Test/baseResults/hlsl.include.system.unresolved.vert.out
+Test/baseResults/hlsl.include.system.vert.out
 Test/baseResults/hlsl.include.vert.d.out
 Test/baseResults/hlsl.include.vert.out
 Test/baseResults/hlsl.includeNegative.vert.out
@@ -528,6 +543,7 @@ Test/baseResults/hlsl.init.frag.out
 Test/baseResults/hlsl.init2.frag.out
 Test/baseResults/hlsl.inoutquals.frag.out
 Test/baseResults/hlsl.inoutquals.negative.frag.out
+Test/baseResults/hlsl.inoutquals.nonident.negative.frag.out
 Test/baseResults/hlsl.instance.geom.out
 Test/baseResults/hlsl.int.dot.frag.out
 Test/baseResults/hlsl.intrinsic.frexp.frag.out
@@ -589,6 +605,7 @@ Test/baseResults/hlsl.multiReturn.frag.out
 Test/baseResults/hlsl.multiView.frag.out
 Test/baseResults/hlsl.namespace.frag.out
 Test/baseResults/hlsl.nested-runtimeArray.frag.out
+Test/baseResults/hlsl.nested.name.error.frag.out
 Test/baseResults/hlsl.noSemantic.functionality1.comp.out
 Test/baseResults/hlsl.nonint-index.frag.out
 Test/baseResults/hlsl.nonstaticMemberFunction.frag.out
@@ -599,6 +616,7 @@ Test/baseResults/hlsl.opaque-type-bug.frag.out
 Test/baseResults/hlsl.overload.frag.out
 Test/baseResults/hlsl.params.default.frag.out
 Test/baseResults/hlsl.params.default.negative.frag.out
+Test/baseResults/hlsl.params.default.nonident.negative.frag.out
 Test/baseResults/hlsl.partialFlattenLocal.vert.out
 Test/baseResults/hlsl.partialFlattenMixed.vert.out
 Test/baseResults/hlsl.partialInit.frag.out
@@ -721,6 +739,9 @@ Test/baseResults/hlsl.target.frag.out
 Test/baseResults/hlsl.targetStruct1.frag.out
 Test/baseResults/hlsl.targetStruct2.frag.out
 Test/baseResults/hlsl.templatetypes.frag.out
+Test/baseResults/hlsl.ternary.conversion.frag.out
+Test/baseResults/hlsl.ternary.error.frag.out
+Test/baseResults/hlsl.ternary.simple.frag.out
 Test/baseResults/hlsl.texture.struct.frag.out
 Test/baseResults/hlsl.texture.subvec4.frag.out
 Test/baseResults/hlsl.texturebuffer.frag.out
@@ -744,6 +765,7 @@ Test/baseResults/hlsl.wavequery.comp.out
 Test/baseResults/hlsl.wavequery.frag.out
 Test/baseResults/hlsl.wavereduction.comp.out
 Test/baseResults/hlsl.wavevote.comp.out
+Test/baseResults/hlsl.while.nested.error.frag.out
 Test/baseResults/hlsl.whileLoop.frag.out
 Test/baseResults/hlsl.y-negate-1.vert.out
 Test/baseResults/hlsl.y-negate-2.vert.out
@@ -754,6 +776,7 @@ Test/baseResults/implicitArraySizeBuiltin.vert.out
 Test/baseResults/implicitArraySizeUniform.vert.out
 Test/baseResults/implicitArraySizeUniformContradict.vert.out
 Test/baseResults/implicitInnerAtomicUint.frag.out
+Test/baseResults/include.system.vert.out
 Test/baseResults/include.vert.out
 Test/baseResults/index_outside_sample_mask_range.frag.out
 Test/baseResults/invalidSwizzle.vert.out
@@ -1038,6 +1061,7 @@ Test/baseResults/spv.bfloat16.comp.out
 Test/baseResults/spv.bfloat16_error.comp.out
 Test/baseResults/spv.bfloat16_error.frag.out
 Test/baseResults/spv.bitCast.frag.out
+Test/baseResults/spv.bitops.int8int16.frag.out
 Test/baseResults/spv.bool.vert.out
 Test/baseResults/spv.boolInBlock.frag.out
 Test/baseResults/spv.branch-return.vert.out
@@ -1123,7 +1147,6 @@ Test/baseResults/spv.debuginfo.bufferref.glsl.frag.out
 Test/baseResults/spv.debuginfo.const_params.glsl.comp.out
 Test/baseResults/spv.debuginfo.const_variables.glsl.frag.out
 Test/baseResults/spv.debuginfo.continued.glsl.vert.out
-Test/baseResults/spv.debuginfo.coopmatKHR.comp.out
 Test/baseResults/spv.debuginfo.declaration.glsl.frag.out
 Test/baseResults/spv.debuginfo.glsl.comp.out
 Test/baseResults/spv.debuginfo.glsl.frag.out
@@ -1140,6 +1163,7 @@ Test/baseResults/spv.debuginfo.hlsl.vert.out
 Test/baseResults/spv.debuginfo.implicit_br.glsl.frag.out
 Test/baseResults/spv.debuginfo.include.glsl.frag.out
 Test/baseResults/spv.debuginfo.interface_bool.glsl.comp.out
+Test/baseResults/spv.debuginfo.macro.include.glsl.frag.out
 Test/baseResults/spv.debuginfo.multiline.glsl.frag.out
 Test/baseResults/spv.debuginfo.non_ascii.glsl.frag.out
 Test/baseResults/spv.debuginfo.rt_ext_builtins.glsl.rahit.out
@@ -1160,6 +1184,7 @@ Test/baseResults/spv.descriptorHeap.HeapNotArray.error.comp.out
 Test/baseResults/spv.descriptorHeap.HeapStrideNotHeap.error.comp.out
 Test/baseResults/spv.descriptorHeap.HeapStrideNotPow2.error.comp.out
 Test/baseResults/spv.descriptorHeap.PushConstant.comp.out
+Test/baseResults/spv.descriptorHeap.Stride.comp.out
 Test/baseResults/spv.descriptorHeap.valid.frag.out
 Test/baseResults/spv.deviceGroup.frag.out
 Test/baseResults/spv.discard-dce.frag.out
@@ -1215,6 +1240,7 @@ Test/baseResults/spv.ext.meshShaderRedeclBuiltins.mesh.out
 Test/baseResults/spv.ext.meshShaderTaskMem.mesh.out
 Test/baseResults/spv.ext.meshShaderUserDefined.mesh.out
 Test/baseResults/spv.ext.meshTaskShader.task.out
+Test/baseResults/spv.ext.small_types.comp.out
 Test/baseResults/spv.ext.textureShadowLod.error.frag.out
 Test/baseResults/spv.ext.textureShadowLod.frag.out
 Test/baseResults/spv.extPostDepthCoverage.frag.out
@@ -1293,12 +1319,23 @@ Test/baseResults/spv.intrinsicsSpirvType.rgen.out
 Test/baseResults/spv.intrinsicsSpirvTypeLocalVar.vert.out
 Test/baseResults/spv.intrinsicsSpirvTypeWithTypeSpecifier.vert.out
 Test/baseResults/spv.invariantAll.vert.out
+Test/baseResults/spv.khrComputeShaderDerivatives.comp.out
+Test/baseResults/spv.khrComputeShaderDerivatives.mesh.out
+Test/baseResults/spv.khrComputeShaderDerivatives.task.out
+Test/baseResults/spv.khrComputeShaderDerivatives2.comp.out
+Test/baseResults/spv.khrComputeShaderDerivativesBadSize.comp.out
+Test/baseResults/spv.khrComputeShaderDerivativesBoth.comp.out
+Test/baseResults/spv.khrComputeShaderDerivativesMissingLayout.comp.out
+Test/baseResults/spv.khrComputeShaderDerivativesNoLayout.comp.out
 Test/baseResults/spv.layer.tese.out
 Test/baseResults/spv.layoutNested.vert.out
 Test/baseResults/spv.length.frag.out
 Test/baseResults/spv.load.bool.array.interface.block.frag.out
 Test/baseResults/spv.localAggregates.frag.out
 Test/baseResults/spv.longVector.comp.out
+Test/baseResults/spv.longVectorBadParams.constructors.as.type.comp.out
+Test/baseResults/spv.longVectorBadParams.constructors.comp.out
+Test/baseResults/spv.longVectorBadParams.decls.comp.out
 Test/baseResults/spv.longVectorBuiltins.comp.out
 Test/baseResults/spv.longVectorBuiltins.frag.out
 Test/baseResults/spv.longVectorBuiltinsBitcast.comp.out
@@ -1316,6 +1353,7 @@ Test/baseResults/spv.longVectorBuiltinsuint16.comp.out
 Test/baseResults/spv.longVectorBuiltinsuint32.comp.out
 Test/baseResults/spv.longVectorBuiltinsuint64.comp.out
 Test/baseResults/spv.longVectorBuiltinsuint8.comp.out
+Test/baseResults/spv.longVectorLiteral234.comp.out
 Test/baseResults/spv.longVectorMatMul.comp.out
 Test/baseResults/spv.longVectorNotReserved.comp.out
 Test/baseResults/spv.longVectorOperators.comp.out
@@ -1372,6 +1410,8 @@ Test/baseResults/spv.nv.dmm-allops.mesh.out
 Test/baseResults/spv.nv.dmm-allops.rahit.out
 Test/baseResults/spv.nv.dmm-allops.rchit.out
 Test/baseResults/spv.nv.dmm-allops.rgen.out
+Test/baseResults/spv.nv.explicittypecast.error.vert.out
+Test/baseResults/spv.nv.explicittypecast.frag.out
 Test/baseResults/spv.nv.hitobject-allops.rchit.out
 Test/baseResults/spv.nv.hitobject-allops.rgen.out
 Test/baseResults/spv.nv.hitobject-allops.rmiss.out
@@ -1436,6 +1476,7 @@ Test/baseResults/spv.scalarlayout.frag.out
 Test/baseResults/spv.scalarlayoutfloat16.frag.out
 Test/baseResults/spv.separate.frag.out
 Test/baseResults/spv.set.vert.out
+Test/baseResults/spv.shader.abort.comp.out
 Test/baseResults/spv.shaderBallot.comp.out
 Test/baseResults/spv.shaderBallotAMD.comp.out
 Test/baseResults/spv.shaderDrawParams.vert.out
@@ -1523,6 +1564,7 @@ Test/baseResults/spv.tensorARM.access_qualifiers.comp.out
 Test/baseResults/spv.tensorARM.all_accesses.comp.out
 Test/baseResults/spv.tensorARM.array.comp.out
 Test/baseResults/spv.tensorARM.declare.comp.out
+Test/baseResults/spv.tensorARM.descriptorHeap.comp.out
 Test/baseResults/spv.tensorARM.frag.out
 Test/baseResults/spv.tensorARM.invalid_access.comp.out
 Test/baseResults/spv.tensorARM.invalid_declare.comp.out
@@ -1533,6 +1575,7 @@ Test/baseResults/spv.tensorARM.invalid_tensor_type.comp.out
 Test/baseResults/spv.tensorARM.params.comp.out
 Test/baseResults/spv.tensorARM.read.comp.out
 Test/baseResults/spv.tensorARM.size.comp.out
+Test/baseResults/spv.tensorARM.unrequested_extension_types.comp.out
 Test/baseResults/spv.terminate.frag.out
 Test/baseResults/spv.test.frag.out
 Test/baseResults/spv.test.vert.out
@@ -1796,6 +1839,7 @@ Test/hlsl.array.multidim.frag
 Test/hlsl.assoc.frag
 Test/hlsl.attribute.expression.comp
 Test/hlsl.attribute.frag
+Test/hlsl.attribute.nonident.negative.frag
 Test/hlsl.attributeC11.frag
 Test/hlsl.attributeGlobalBuffer.frag
 Test/hlsl.automap.frag
@@ -1805,6 +1849,15 @@ Test/hlsl.basic.geom
 Test/hlsl.boolConv.vert
 Test/hlsl.buffer-offsets.comp
 Test/hlsl.buffer.frag
+Test/hlsl.buffer.interlocked.error.frag
+Test/hlsl.buffer.load.error.frag
+Test/hlsl.buffer.load2.error.frag
+Test/hlsl.buffer.load3.error.frag
+Test/hlsl.buffer.load4.error.frag
+Test/hlsl.buffer.store.error.frag
+Test/hlsl.buffer.store2.error.frag
+Test/hlsl.buffer.store3.error.frag
+Test/hlsl.buffer.store4.error.frag
 Test/hlsl.buffer_ref_parameter.comp
 Test/hlsl.calculatelod.dx10.frag
 Test/hlsl.calculatelodunclamped.dx10.frag
@@ -1848,6 +1901,7 @@ Test/hlsl.deadFunctionMissingBody.vert
 Test/hlsl.depthGreater.frag
 Test/hlsl.depthLess.frag
 Test/hlsl.discard.frag
+Test/hlsl.do.nested.error.frag
 Test/hlsl.doLoop.frag
 Test/hlsl.domain.1.tese
 Test/hlsl.domain.2.tese
@@ -1870,6 +1924,7 @@ Test/hlsl.flattenSubset.frag
 Test/hlsl.flattenSubset2.frag
 Test/hlsl.float1.frag
 Test/hlsl.float4.frag
+Test/hlsl.for.nested.error.frag
 Test/hlsl.forLoop.frag
 Test/hlsl.format.rwtexture.frag
 Test/hlsl.frag
@@ -1907,9 +1962,12 @@ Test/hlsl.hull.ctrlpt-2.tesc
 Test/hlsl.hull.void.tesc
 Test/hlsl.identifier.sample.frag
 Test/hlsl.if.frag
+Test/hlsl.if.nested.error.frag
 Test/hlsl.imagefetch-subvec4.comp
 Test/hlsl.imageload-subvec4.comp
 Test/hlsl.implicitBool.frag
+Test/hlsl.include.system.unresolved.vert
+Test/hlsl.include.system.vert
 Test/hlsl.include.vert
 Test/hlsl.includeNegative.vert
 Test/hlsl.inf.vert
@@ -1917,6 +1975,7 @@ Test/hlsl.init.frag
 Test/hlsl.init2.frag
 Test/hlsl.inoutquals.frag
 Test/hlsl.inoutquals.negative.frag
+Test/hlsl.inoutquals.nonident.negative.frag
 Test/hlsl.instance.geom
 Test/hlsl.int.dot.frag
 Test/hlsl.intrinsic.frexp.frag
@@ -1979,6 +2038,7 @@ Test/hlsl.multiReturn.frag
 Test/hlsl.multiView.frag
 Test/hlsl.namespace.frag
 Test/hlsl.nested-runtimeArray.frag
+Test/hlsl.nested.name.error.frag
 Test/hlsl.noSemantic.functionality1.comp
 Test/hlsl.nonint-index.frag
 Test/hlsl.nonstaticMemberFunction.frag
@@ -1989,6 +2049,7 @@ Test/hlsl.opaque-type-bug.frag
 Test/hlsl.overload.frag
 Test/hlsl.params.default.frag
 Test/hlsl.params.default.negative.frag
+Test/hlsl.params.default.nonident.negative.frag
 Test/hlsl.partialFlattenLocal.vert
 Test/hlsl.partialFlattenMixed.vert
 Test/hlsl.partialInit.frag
@@ -2110,6 +2171,9 @@ Test/hlsl.targetStruct1.frag
 Test/hlsl.targetStruct2.frag
 Test/hlsl.templatetypes.frag
 Test/hlsl.templatetypes.negative.frag
+Test/hlsl.ternary.conversion.frag
+Test/hlsl.ternary.error.frag
+Test/hlsl.ternary.simple.frag
 Test/hlsl.texture.struct.frag
 Test/hlsl.texture.subvec4.frag
 Test/hlsl.texturebuffer.frag
@@ -2133,6 +2197,7 @@ Test/hlsl.wavequery.comp
 Test/hlsl.wavequery.frag
 Test/hlsl.wavereduction.comp
 Test/hlsl.wavevote.comp
+Test/hlsl.while.nested.error.frag
 Test/hlsl.whileLoop.frag
 Test/hlsl.y-negate-1.vert
 Test/hlsl.y-negate-2.vert
@@ -2160,6 +2225,7 @@ Test/inc1/path2/notHere.h
 Test/inc1/path2/remote.h
 Test/inc2/bar.h
 Test/inc2/foo.h
+Test/include.system.vert
 Test/include.vert
 Test/index_outside_sample_mask_range.frag
 Test/invalidSwizzle.vert
@@ -2476,6 +2542,7 @@ Test/spv.bfloat16.comp
 Test/spv.bfloat16_error.comp
 Test/spv.bfloat16_error.frag
 Test/spv.bitCast.frag
+Test/spv.bitops.int8int16.frag
 Test/spv.bool.vert
 Test/spv.boolInBlock.frag
 Test/spv.branch-return.vert
@@ -2560,7 +2627,6 @@ Test/spv.debuginfo.bufferref.glsl.frag
 Test/spv.debuginfo.const_params.glsl.comp
 Test/spv.debuginfo.const_variables.glsl.frag
 Test/spv.debuginfo.continued.glsl.vert
-Test/spv.debuginfo.coopmatKHR.comp
 Test/spv.debuginfo.declaration.glsl.frag
 Test/spv.debuginfo.glsl.comp
 Test/spv.debuginfo.glsl.frag
@@ -2578,6 +2644,8 @@ Test/spv.debuginfo.implicit_br.glsl.frag
 Test/spv.debuginfo.include.glsl.frag
 Test/spv.debuginfo.include.glsl.h
 Test/spv.debuginfo.interface_bool.glsl.comp
+Test/spv.debuginfo.macro.include.glsl.frag
+Test/spv.debuginfo.macro.include.glsl.h
 Test/spv.debuginfo.multiline.glsl.frag
 Test/spv.debuginfo.non_ascii.glsl.frag
 Test/spv.debuginfo.rt_ext_builtins.glsl.rahit
@@ -2598,6 +2666,7 @@ Test/spv.descriptorHeap.HeapNotArray.error.comp
 Test/spv.descriptorHeap.HeapStrideNotHeap.error.comp
 Test/spv.descriptorHeap.HeapStrideNotPow2.error.comp
 Test/spv.descriptorHeap.PushConstant.comp
+Test/spv.descriptorHeap.Stride.comp
 Test/spv.descriptorHeap.valid.frag
 Test/spv.deviceGroup.frag
 Test/spv.discard-dce.frag
@@ -2653,6 +2722,7 @@ Test/spv.ext.meshShaderRedeclBuiltins.mesh
 Test/spv.ext.meshShaderTaskMem.mesh
 Test/spv.ext.meshShaderUserDefined.mesh
 Test/spv.ext.meshTaskShader.task
+Test/spv.ext.small_types.comp
 Test/spv.ext.textureShadowLod.error.frag
 Test/spv.ext.textureShadowLod.frag
 Test/spv.extPostDepthCoverage.frag
@@ -2731,12 +2801,23 @@ Test/spv.intrinsicsSpirvType.rgen
 Test/spv.intrinsicsSpirvTypeLocalVar.vert
 Test/spv.intrinsicsSpirvTypeWithTypeSpecifier.vert
 Test/spv.invariantAll.vert
+Test/spv.khrComputeShaderDerivatives.comp
+Test/spv.khrComputeShaderDerivatives.mesh
+Test/spv.khrComputeShaderDerivatives.task
+Test/spv.khrComputeShaderDerivatives2.comp
+Test/spv.khrComputeShaderDerivativesBadSize.comp
+Test/spv.khrComputeShaderDerivativesBoth.comp
+Test/spv.khrComputeShaderDerivativesMissingLayout.comp
+Test/spv.khrComputeShaderDerivativesNoLayout.comp
 Test/spv.layer.tese
 Test/spv.layoutNested.vert
 Test/spv.length.frag
 Test/spv.load.bool.array.interface.block.frag
 Test/spv.localAggregates.frag
 Test/spv.longVector.comp
+Test/spv.longVectorBadParams.constructors.as.type.comp
+Test/spv.longVectorBadParams.constructors.comp
+Test/spv.longVectorBadParams.decls.comp
 Test/spv.longVectorBuiltins.comp
 Test/spv.longVectorBuiltins.frag
 Test/spv.longVectorBuiltinsBitcast.comp
@@ -2754,6 +2835,7 @@ Test/spv.longVectorBuiltinsuint16.comp
 Test/spv.longVectorBuiltinsuint32.comp
 Test/spv.longVectorBuiltinsuint64.comp
 Test/spv.longVectorBuiltinsuint8.comp
+Test/spv.longVectorLiteral234.comp
 Test/spv.longVectorMatMul.comp
 Test/spv.longVectorNotReserved.comp
 Test/spv.longVectorOperators.comp
@@ -2810,6 +2892,8 @@ Test/spv.nv.dmm-allops.mesh
 Test/spv.nv.dmm-allops.rahit
 Test/spv.nv.dmm-allops.rchit
 Test/spv.nv.dmm-allops.rgen
+Test/spv.nv.explicittypecast.error.vert
+Test/spv.nv.explicittypecast.frag
 Test/spv.nv.hitobject-allops.rchit
 Test/spv.nv.hitobject-allops.rgen
 Test/spv.nv.hitobject-allops.rmiss
@@ -2872,6 +2956,7 @@ Test/spv.scalarlayout.frag
 Test/spv.scalarlayoutfloat16.frag
 Test/spv.separate.frag
 Test/spv.set.vert
+Test/spv.shader.abort.comp
 Test/spv.shaderBallot.comp
 Test/spv.shaderBallotAMD.comp
 Test/spv.shaderDrawParams.vert
@@ -2960,6 +3045,7 @@ Test/spv.tensorARM.access_qualifiers.comp
 Test/spv.tensorARM.all_accesses.comp
 Test/spv.tensorARM.array.comp
 Test/spv.tensorARM.declare.comp
+Test/spv.tensorARM.descriptorHeap.comp
 Test/spv.tensorARM.frag
 Test/spv.tensorARM.invalid_access.comp
 Test/spv.tensorARM.invalid_declare.comp
@@ -2970,6 +3056,7 @@ Test/spv.tensorARM.invalid_tensor_type.comp
 Test/spv.tensorARM.params.comp
 Test/spv.tensorARM.read.comp
 Test/spv.tensorARM.size.comp
+Test/spv.tensorARM.unrequested_extension_types.comp
 Test/spv.terminate.frag
 Test/spv.test.frag
 Test/spv.test.vert
@@ -3131,6 +3218,7 @@ glslang/Include/ShHandle.h
 glslang/Include/SpirvIntrinsics.h
 glslang/Include/Types.h
 glslang/Include/arrays.h
+glslang/Include/defer.h
 glslang/Include/glslang_c_interface.h
 glslang/Include/glslang_c_shader_types.h
 glslang/Include/intermediate.h
@@ -3217,6 +3305,7 @@ gtests/README.md
 gtests/Settings.cpp
 gtests/Settings.h
 gtests/Spv.FromFile.cpp
+gtests/SpvDebugInfoTest.cpp
 gtests/SpvPatternTest.cpp
 gtests/StructName.cpp
 gtests/TestFixture.cpp
