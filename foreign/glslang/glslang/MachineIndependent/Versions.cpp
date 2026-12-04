@@ -167,6 +167,7 @@ void TParseVersions::initializeExtensionBehavior()
     } extensionData;
 
     const extensionData exts[] = { {E_GL_EXT_ray_tracing, EShTargetSpv_1_4},
+                                   {E_GL_AMDX_multi_level_acceleration_structure, EShTargetSpv_1_4},
                                    {E_GL_NV_ray_tracing_motion_blur, EShTargetSpv_1_4},
                                    {E_GL_EXT_mesh_shader, EShTargetSpv_1_4},
                                    {E_GL_NV_cooperative_matrix2, EShTargetSpv_1_6},
@@ -217,7 +218,7 @@ void TParseVersions::initializeExtensionBehavior()
     extensionBehavior[E_GL_ARB_sparse_texture2]              = EBhDisable;
     extensionBehavior[E_GL_ARB_sparse_texture_clamp]         = EBhDisable;
     extensionBehavior[E_GL_ARB_shader_stencil_export]        = EBhDisable;
-//    extensionBehavior[E_GL_ARB_cull_distance]                = EBhDisable;    // present for 4.5, but need extension control over block members
+    extensionBehavior[E_GL_ARB_cull_distance]                = EBhDisable;
     extensionBehavior[E_GL_ARB_post_depth_coverage]          = EBhDisable;
     extensionBehavior[E_GL_ARB_shader_viewport_layer_array]  = EBhDisable;
     extensionBehavior[E_GL_ARB_fragment_shader_interlock]    = EBhDisable;
@@ -353,6 +354,7 @@ void TParseVersions::initializeExtensionBehavior()
     extensionBehavior[E_GL_OES_shader_image_atomic]                  = EBhDisable;
     extensionBehavior[E_GL_OES_shader_multisample_interpolation]     = EBhDisable;
     extensionBehavior[E_GL_OES_texture_storage_multisample_2d_array] = EBhDisable;
+    extensionBehavior[E_GL_EXT_clip_cull_distance]                   = EBhDisable;
     extensionBehavior[E_GL_EXT_geometry_shader]                      = EBhDisable;
     extensionBehavior[E_GL_EXT_geometry_point_size]                  = EBhDisable;
     extensionBehavior[E_GL_EXT_gpu_shader5]                          = EBhDisable;
@@ -398,6 +400,7 @@ void TParseVersions::initializeExtensionBehavior()
     extensionBehavior[E_GL_EXT_opacity_micromap_ray_query_mode] = EBhDisable;
     extensionBehavior[E_GL_EXT_shader_quad_control]         = EBhDisable;
     extensionBehavior[E_GL_EXT_ray_tracing_position_fetch]  = EBhDisable;
+    extensionBehavior[E_GL_AMDX_multi_level_acceleration_structure] = EBhDisable;
     extensionBehavior[E_GL_EXT_shader_tile_image]           = EBhDisable;
     extensionBehavior[E_GL_EXT_texture_shadow_lod]          = EBhDisable;
     extensionBehavior[E_GL_EXT_draw_instanced]              = EBhDisable;
@@ -512,6 +515,7 @@ void TParseVersions::getPreamble(std::string& preamble)
 
             if (version >= 300) {
                 preamble += "#define GL_NV_shader_noperspective_interpolation 1\n";
+                preamble += "#define GL_EXT_clip_cull_distance 1\n";
             }
             if (version >= 310) {
                 preamble += "#define GL_EXT_null_initializer 1\n";
@@ -550,7 +554,7 @@ void TParseVersions::getPreamble(std::string& preamble)
             "#define GL_ARB_sample_shading 1\n"
             "#define GL_ARB_shader_image_size 1\n"
             "#define GL_ARB_shading_language_packing 1\n"
-//            "#define GL_ARB_cull_distance 1\n"    // present for 4.5, but need extension control over block members
+            "#define GL_ARB_cull_distance 1\n"
             "#define GL_ARB_post_depth_coverage 1\n"
             "#define GL_ARB_fragment_shader_interlock 1\n"
             "#define GL_ARB_uniform_buffer_object 1\n"
@@ -606,6 +610,7 @@ void TParseVersions::getPreamble(std::string& preamble)
             "#define GL_EXT_ray_flags_primitive_culling 1\n"
             "#define GL_EXT_ray_cull_mask 1\n"
             "#define GL_EXT_ray_tracing_position_fetch 1\n"
+            "#define GL_AMDX_multi_level_acceleration_structure 1\n"
             "#define GL_EXT_spirv_intrinsics 1\n"
             "#define GL_EXT_mesh_shader 1\n"
 
@@ -839,7 +844,7 @@ const char* StageName(EShLanguage stage)
 void TParseVersions::requireStage(const TSourceLoc& loc, EShLanguageMask languageMask, const char* featureDesc)
 {
     if (((1 << language) & languageMask) == 0)
-        error(loc, "not supported in this stage:", featureDesc, StageName(language));
+        error(loc, "not supported in this stage:", featureDesc, "%s", StageName(language));
 }
 
 // If only one stage supports a feature, this can be called.  But, all supporting stages
@@ -861,7 +866,7 @@ void TParseVersions::requireStage(const TSourceLoc& loc, EShLanguage stage, cons
 void TParseVersions::requireProfile(const TSourceLoc& loc, int profileMask, const char* featureDesc)
 {
     if (! (profile & profileMask))
-        error(loc, "not supported with this profile:", featureDesc, ProfileName(profile));
+        error(loc, "not supported with this profile:", featureDesc, "%s", ProfileName(profile));
 }
 
 //
@@ -881,12 +886,12 @@ void TParseVersions::requireProfile(const TSourceLoc& loc, int profileMask, cons
 //
 
 // entry point that takes multiple extensions
-void TParseVersions::profileRequires(const TSourceLoc& loc, int profileMask, int minVersion, int numExtensions,
+void TParseVersions::profileRequires(const TSourceLoc& loc, int profileMask, int minVersion, size_t numExtensions,
     const char* const extensions[], const char* featureDesc)
 {
     if (profile & profileMask) {
         bool okay = minVersion > 0 && version >= minVersion;
-        for (int i = 0; i < numExtensions; ++i) {
+        for (size_t i = 0; i < numExtensions; ++i) {
             switch (getExtensionBehavior(extensions[i])) {
             case EBhWarn:
                 infoSink.info.message(EPrefixWarning, ("extension " + TString(extensions[i]) + " is being used for " + featureDesc).c_str(), loc, messages & EShMsgAbsolutePath, messages & EShMsgDisplayErrorColumn);
@@ -940,21 +945,18 @@ void TParseVersions::checkDeprecated(const TSourceLoc& loc, int profileMask, int
 void TParseVersions::requireNotRemoved(const TSourceLoc& loc, int profileMask, int removedVersion, const char* featureDesc)
 {
     if (profile & profileMask) {
-        if (version >= removedVersion) {
-            const int maxSize = 60;
-            char buf[maxSize];
-            snprintf(buf, maxSize, "%s profile; removed in version %d", ProfileName(profile), removedVersion);
-            error(loc, "no longer supported in", featureDesc, buf);
-        }
+        if (version >= removedVersion)
+            error(loc, "no longer supported in", featureDesc, "%s profile; removed in version %d",
+                  ProfileName(profile), removedVersion);
     }
 }
 
 // Returns true if at least one of the extensions in the extensions parameter is requested. Otherwise, returns false.
 // Warns appropriately if the requested behavior of an extension is "warn".
-bool TParseVersions::checkExtensionsRequested(const TSourceLoc& loc, int numExtensions, const char* const extensions[], const char* featureDesc)
+bool TParseVersions::checkExtensionsRequested(const TSourceLoc& loc, size_t numExtensions, const char* const extensions[], const char* featureDesc)
 {
     // First, see if any of the extensions are enabled
-    for (int i = 0; i < numExtensions; ++i) {
+    for (size_t i = 0; i < numExtensions; ++i) {
         TExtensionBehavior behavior = getExtensionBehavior(extensions[i]);
         if (behavior == EBhEnable || behavior == EBhRequire)
             return true;
@@ -962,7 +964,7 @@ bool TParseVersions::checkExtensionsRequested(const TSourceLoc& loc, int numExte
 
     // See if any extensions want to give a warning on use; give warnings for all such extensions
     bool warned = false;
-    for (int i = 0; i < numExtensions; ++i) {
+    for (size_t i = 0; i < numExtensions; ++i) {
         TExtensionBehavior behavior = getExtensionBehavior(extensions[i]);
         if (behavior == EBhDisable && relaxedErrors()) {
             infoSink.info.message(EPrefixWarning, "The following extension must be enabled to use this feature:", loc,
@@ -973,6 +975,9 @@ bool TParseVersions::checkExtensionsRequested(const TSourceLoc& loc, int numExte
             infoSink.info.message(EPrefixWarning,
                                   ("extension " + TString(extensions[i]) + " is being used for " + featureDesc).c_str(),
                                   loc, messages & EShMsgAbsolutePath, messages & EShMsgDisplayErrorColumn);
+            // "#extension all : warn" sets the behavior without naming the extension, so the
+            // back end only learns the feature is in use here.
+            intermediate.addRequestedExtension(extensions[i]);
             warned = true;
         }
     }
@@ -985,7 +990,7 @@ bool TParseVersions::checkExtensionsRequested(const TSourceLoc& loc, int numExte
 // Use when there are no profile/version to check, it's just an error if one of the
 // extensions is not present.
 //
-void TParseVersions::requireExtensions(const TSourceLoc& loc, int numExtensions, const char* const extensions[],
+void TParseVersions::requireExtensions(const TSourceLoc& loc, size_t numExtensions, const char* const extensions[],
     const char* featureDesc)
 {
     if (checkExtensionsRequested(loc, numExtensions, extensions, featureDesc))
@@ -993,10 +998,10 @@ void TParseVersions::requireExtensions(const TSourceLoc& loc, int numExtensions,
 
     // If we get this far, give errors explaining what extensions are needed
     if (numExtensions == 1)
-        error(loc, "required extension not requested:", featureDesc, extensions[0]);
+        error(loc, "required extension not requested:", featureDesc, "%s", extensions[0]);
     else {
         error(loc, "required extension not requested:", featureDesc, "Possible extensions include:");
-        for (int i = 0; i < numExtensions; ++i)
+        for (size_t i = 0; i < numExtensions; ++i)
             infoSink.info.message(EPrefixNone, extensions[i]);
     }
 }
@@ -1005,7 +1010,7 @@ void TParseVersions::requireExtensions(const TSourceLoc& loc, int numExtensions,
 // Use by preprocessor when there are no profile/version to check, it's just an error if one of the
 // extensions is not present.
 //
-void TParseVersions::ppRequireExtensions(const TSourceLoc& loc, int numExtensions, const char* const extensions[],
+void TParseVersions::ppRequireExtensions(const TSourceLoc& loc, size_t numExtensions, const char* const extensions[],
     const char* featureDesc)
 {
     if (checkExtensionsRequested(loc, numExtensions, extensions, featureDesc))
@@ -1013,10 +1018,10 @@ void TParseVersions::ppRequireExtensions(const TSourceLoc& loc, int numExtension
 
     // If we get this far, give errors explaining what extensions are needed
     if (numExtensions == 1)
-        ppError(loc, "required extension not requested:", featureDesc, extensions[0]);
+        ppError(loc, "required extension not requested:", featureDesc, "%s", extensions[0]);
     else {
         ppError(loc, "required extension not requested:", featureDesc, "Possible extensions include:");
-        for (int i = 0; i < numExtensions; ++i)
+        for (size_t i = 0; i < numExtensions; ++i)
             infoSink.info.message(EPrefixNone, extensions[i]);
     }
 }
@@ -1044,9 +1049,9 @@ bool TParseVersions::extensionTurnedOn(const char* const extension)
       return false;
 }
 // See if any of the extensions are set to enable, require, or warn.
-bool TParseVersions::extensionsTurnedOn(int numExtensions, const char* const extensions[])
+bool TParseVersions::extensionsTurnedOn(size_t numExtensions, const char* const extensions[])
 {
-    for (int i = 0; i < numExtensions; ++i) {
+    for (size_t i = 0; i < numExtensions; ++i) {
         if (extensionTurnedOn(extensions[i]))
             return true;
     }
@@ -1069,7 +1074,7 @@ void TParseVersions::updateExtensionBehavior(int line, const char* extension, co
     else if (! strcmp("warn", behaviorString))
         behavior = EBhWarn;
     else {
-        error(getCurrentLoc(), "behavior not supported:", "#extension", behaviorString);
+        error(getCurrentLoc(), "behavior not supported:", "#extension", "%s", behaviorString);
         return;
     }
     bool on = behavior != EBhDisable;
@@ -1195,12 +1200,12 @@ void TParseVersions::updateExtensionBehavior(const char* extension, TExtensionBe
         if (iter == extensionBehavior.end()) {
             switch (behavior) {
             case EBhRequire:
-                error(getCurrentLoc(), "extension not supported:", "#extension", extension);
+                error(getCurrentLoc(), "extension not supported:", "#extension", "%s", extension);
                 break;
             case EBhEnable:
             case EBhWarn:
             case EBhDisable:
-                warn(getCurrentLoc(), "extension not supported:", "#extension", extension);
+                warn(getCurrentLoc(), "extension not supported:", "#extension", "%s", extension);
                 break;
             default:
                 assert(0 && "unexpected behavior");
@@ -1209,7 +1214,7 @@ void TParseVersions::updateExtensionBehavior(const char* extension, TExtensionBe
             return;
         } else {
             if (iter->second == EBhDisablePartial)
-                warn(getCurrentLoc(), "extension is only partially supported:", "#extension", extension);
+                warn(getCurrentLoc(), "extension is only partially supported:", "#extension", "%s", extension);
             if (behavior != EBhDisable)
                 intermediate.addRequestedExtension(extension);
             iter->second = behavior;
@@ -1227,7 +1232,7 @@ void TParseVersions::checkExtensionStage(const TSourceLoc& loc, const char * con
         profileRequires(loc, ECoreProfile, 450, nullptr, "#extension GL_NV_mesh_shader");
         profileRequires(loc, EEsProfile, 320, nullptr, "#extension GL_NV_mesh_shader");
         if (extensionTurnedOn(E_GL_EXT_mesh_shader)) {
-            error(loc, "GL_EXT_mesh_shader is already turned on, and not allowed with", "#extension", extension);
+            error(loc, "GL_EXT_mesh_shader is already turned on, and not allowed with", "#extension", "%s", extension);
         }
     }
     else if (strcmp(extension, "GL_EXT_mesh_shader") == 0) {
@@ -1236,7 +1241,7 @@ void TParseVersions::checkExtensionStage(const TSourceLoc& loc, const char * con
         profileRequires(loc, ECoreProfile, 450, nullptr, "#extension GL_EXT_mesh_shader");
         profileRequires(loc, EEsProfile, 320, nullptr, "#extension GL_EXT_mesh_shader");
         if (extensionTurnedOn(E_GL_NV_mesh_shader)) {
-            error(loc, "GL_NV_mesh_shader is already turned on, and not allowed with", "#extension", extension);
+            error(loc, "GL_NV_mesh_shader is already turned on, and not allowed with", "#extension", "%s", extension);
         }
     }
 }

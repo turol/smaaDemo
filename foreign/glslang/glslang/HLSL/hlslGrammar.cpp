@@ -936,6 +936,10 @@ bool HlslGrammar::acceptVectorTemplateType(TType& type)
         return false;
 
     const int vecSizeI = vecSize->getAsConstantUnion()->getConstArray()[0].getIConst();
+    if (vecSizeI < 1 || vecSizeI > 4) {
+        parseContext.error(token.loc, "vector dimension must be between 1 and 4", "vector", "");
+        return false;
+    }
 
     new(&type) TType(basicType, EvqTemporary, precision, vecSizeI);
 
@@ -1004,9 +1008,14 @@ bool HlslGrammar::acceptMatrixTemplateType(TType& type)
     if (! acceptLiteral(cols))
         return false;
 
-    new(&type) TType(basicType, EvqTemporary, precision, 0,
-                     rows->getAsConstantUnion()->getConstArray()[0].getIConst(),
-                     cols->getAsConstantUnion()->getConstArray()[0].getIConst());
+    const int rowsI = rows->getAsConstantUnion()->getConstArray()[0].getIConst();
+    const int colsI = cols->getAsConstantUnion()->getConstArray()[0].getIConst();
+    if (rowsI < 1 || rowsI > 4 || colsI < 1 || colsI > 4) {
+        parseContext.error(token.loc, "matrix dimensions must be between 1 and 4", "matrix", "");
+        return false;
+    }
+
+    new(&type) TType(basicType, EvqTemporary, precision, 0, rowsI, colsI);
 
     if (!acceptTokenClass(EHTokRightAngle)) {
         expected("right angle bracket");
@@ -2560,6 +2569,11 @@ bool HlslGrammar::acceptTextureBufferType(TType& type)
         return false;
     }
 
+    if (! templateType.isStruct()) {
+        parseContext.error(token.loc, "non-structure type in TextureBuffer", "", "");
+        return false;
+    }
+
     templateType.getQualifier().storage = EvqBuffer;
     templateType.getQualifier().readonly = true;
 
@@ -2969,6 +2983,7 @@ bool HlslGrammar::acceptParameterDeclaration(TFunction& function)
 bool HlslGrammar::acceptFunctionDefinition(TFunctionDeclarator& declarator, TIntermNode*& nodeList,
                                            TVector<HlslToken>* deferredTokens)
 {
+    parseContext.globalCheck(declarator.loc, "function definition");
     parseContext.handleFunctionDeclarator(declarator.loc, *declarator.function, false /* not prototype */);
 
     if (deferredTokens)
@@ -3340,7 +3355,7 @@ bool HlslGrammar::acceptUnaryExpression(TIntermTyped*& node)
                 // Note, there are no array constructors like
                 //   (float[2](...))
                 if (arraySizes != nullptr)
-                    parseContext.error(loc, "parenthesized array constructor not allowed", "([]())", "", "");
+                    parseContext.error(loc, "parenthesized array constructor not allowed", "([]())", "");
             }
         } else {
             // This isn't a type cast, but it still started "(", so if it is a
@@ -3509,7 +3524,11 @@ bool HlslGrammar::acceptPostfixExpression(TIntermTyped*& node)
         case EOpPostDecrement:
             // DEC_OP
             node = intermediate.addUnaryMath(postOp, node, loc);
+            if (node == nullptr)
+                return false;
             node = parseContext.handleLvalue(loc, "unary operator", node);
+            if (node == nullptr)
+                return false;
             break;
         default:
             assert(0);
@@ -4248,6 +4267,11 @@ bool HlslGrammar::acceptCaseLabel(TIntermNode*& statement)
         return false;
     }
 
+    if (parseContext.switchSequenceStack.empty()) {
+        parseContext.error(loc, "cannot appear outside switch statement", "case", "");
+        return false;
+    }
+
     statement = parseContext.intermediate.addBranch(EOpCase, expression, loc);
 
     return true;
@@ -4264,6 +4288,11 @@ bool HlslGrammar::acceptDefaultLabel(TIntermNode*& statement)
 
     if (! acceptTokenClass(EHTokColon)) {
         expected(":");
+        return false;
+    }
+
+    if (parseContext.switchSequenceStack.empty()) {
+        parseContext.error(loc, "cannot appear outside switch statement", "default", "");
         return false;
     }
 
@@ -4297,6 +4326,7 @@ void HlslGrammar::acceptArraySpecifier(TArraySizes*& arraySizes)
 
         if (! acceptTokenClass(EHTokRightBracket)) {
             expected("]");
+            arraySizes = nullptr;
             return;
         }
 
@@ -4324,15 +4354,22 @@ void HlslGrammar::acceptArraySpecifier(TArraySizes*& arraySizes)
 bool HlslGrammar::acceptPostDecls(TQualifier& qualifier)
 {
     bool found = false;
+    bool semanticFound = false;
 
     do {
         // COLON
         if (acceptTokenClass(EHTokColon)) {
             found = true;
             HlslToken idToken;
-            if (peekTokenClass(EHTokLayout))
-                acceptLayoutQualifierList(qualifier);
-            else if (acceptTokenClass(EHTokPackOffset)) {
+            if (peekTokenClass(EHTokLayout)) {
+                if (semanticFound) {
+                    // A layout(location) here would override the location the semantic assigned.
+                    parseContext.error(token.loc, "layout qualifier can't follow a semantic", "layout", "");
+                    TQualifier discard = qualifier;
+                    acceptLayoutQualifierList(discard);
+                } else
+                    acceptLayoutQualifierList(qualifier);
+            } else if (acceptTokenClass(EHTokPackOffset)) {
                 // PACKOFFSET LEFT_PAREN c[Subcomponent][.component] RIGHT_PAREN
                 if (! acceptTokenClass(EHTokLeftParen)) {
                     expected("(");
@@ -4411,6 +4448,11 @@ bool HlslGrammar::acceptPostDecls(TQualifier& qualifier)
                 parseContext.handleRegister(registerDesc.loc, qualifier, profile.string, *registerDesc.string, subComponent, spaceDesc.string);
             } else {
                 // semantic, in idToken.string
+                if (semanticFound) {
+                    parseContext.error(idToken.loc, "multiple semantics on a single declaration", idToken.string->c_str(), "");
+                    continue;
+                }
+                semanticFound = true;
                 TString semanticUpperCase = *idToken.string;
                 std::transform(semanticUpperCase.begin(), semanticUpperCase.end(), semanticUpperCase.begin(), ::toupper);
                 parseContext.handleSemantic(idToken.loc, qualifier, mapSemantic(semanticUpperCase.c_str()), semanticUpperCase);
