@@ -2613,6 +2613,85 @@ OpFunctionEnd
   EXPECT_EQ(SPV_SUCCESS, ValidateAndRetrieveValidationState());
 }
 
+TEST_F(ValidateDecorations, FPRoundingModeUntypedPointerGood) {
+  const std::string spirv = R"(
+OpCapability Shader
+OpCapability Float16
+OpCapability StorageBuffer16BitAccess
+OpCapability UntypedPointersKHR
+OpExtension "SPV_KHR_untyped_pointers"
+OpMemoryModel Logical GLSL450
+OpEntryPoint GLCompute %main "main" %ssbo
+OpExecutionMode %main LocalSize 1 1 1
+OpDecorate %Block Block
+OpMemberDecorate %Block 0 Offset 0
+OpDecorate %ssbo DescriptorSet 0
+OpDecorate %ssbo Binding 0
+OpDecorate %cvt FPRoundingMode RTE
+%void = OpTypeVoid
+%voidfn = OpTypeFunction %void
+%float = OpTypeFloat 32
+%half = OpTypeFloat 16
+%uint = OpTypeInt 32 0
+%uint_0 = OpConstant %uint 0
+%float_1 = OpConstant %float 1
+%Block = OpTypeStruct %half
+%uptr = OpTypeUntypedPointerKHR StorageBuffer
+%ssbo = OpUntypedVariableKHR %uptr StorageBuffer %Block
+%main = OpFunction %void None %voidfn
+%entry = OpLabel
+%ac = OpUntypedAccessChainKHR %uptr %Block %ssbo %uint_0
+%cvt = OpFConvert %half %float_1
+OpStore %ac %cvt
+OpReturn
+OpFunctionEnd
+)";
+
+  CompileSuccessfully(spirv, SPV_ENV_VULKAN_1_3);
+  EXPECT_EQ(SPV_SUCCESS, ValidateInstructions(SPV_ENV_VULKAN_1_3));
+}
+
+TEST_F(ValidateDecorations, FPRoundingModeUntypedPointerNot16Bit) {
+  const std::string spirv = R"(
+OpCapability Shader
+OpCapability Float16
+OpCapability StorageBuffer16BitAccess
+OpCapability UntypedPointersKHR
+OpExtension "SPV_KHR_untyped_pointers"
+OpMemoryModel Logical GLSL450
+OpEntryPoint GLCompute %main "main" %ssbo
+OpExecutionMode %main LocalSize 1 1 1
+OpDecorate %Block Block
+OpMemberDecorate %Block 0 Offset 0
+OpDecorate %ssbo DescriptorSet 0
+OpDecorate %ssbo Binding 0
+OpDecorate %cvt FPRoundingMode RTE
+%void = OpTypeVoid
+%voidfn = OpTypeFunction %void
+%float = OpTypeFloat 32
+%half = OpTypeFloat 16
+%uint = OpTypeInt 32 0
+%uint_0 = OpConstant %uint 0
+%float_1 = OpConstant %float 1
+%half_1 = OpConstant %half 1
+%Block = OpTypeStruct %float
+%uptr = OpTypeUntypedPointerKHR StorageBuffer
+%ssbo = OpUntypedVariableKHR %uptr StorageBuffer %Block
+%main = OpFunction %void None %voidfn
+%entry = OpLabel
+%ac = OpUntypedAccessChainKHR %uptr %Block %ssbo %uint_0
+%cvt = OpFConvert %float %half_1
+OpStore %ac %cvt
+OpReturn
+OpFunctionEnd
+)";
+
+  CompileSuccessfully(spirv, SPV_ENV_VULKAN_1_3);
+  EXPECT_EQ(SPV_ERROR_INVALID_ID, ValidateInstructions(SPV_ENV_VULKAN_1_3));
+  EXPECT_THAT(getDiagnosticString(),
+              HasSubstr("a 16-bit floating-point scalar or vector object"));
+}
+
 TEST_F(ValidateDecorations, FPRoundingModeNotOpFConvert) {
   std::string spirv = R"(
 OpCapability Shader
@@ -3459,7 +3538,7 @@ TEST_F(ValidateDecorations, UniformIdDecorationWithWrongInstructionBad) {
   EXPECT_THAT(
       getDiagnosticString(),
       HasSubstr(
-          "Decorations taking ID parameters may not be used with OpDecorateId\n"
+          "Decorations taking ID parameters may not be used with OpDecorate\n"
           "  OpDecorate %int0 UniformId %subgroupscope"));
 }
 
@@ -4526,6 +4605,58 @@ TEST_F(ValidateDecorations, NonWritableVarPrivateV13TargetV14Bad) {
                 "point to a storage image, tensor variable in UniformConstant "
                 "storage class, uniform block, or storage "
                 "buffer\n  %var_priv"));
+}
+
+TEST_F(ValidateDecorations, NonWritableUntypedVarPrivateV14Good) {
+  const std::string spirv = R"(
+OpCapability Shader
+OpCapability UntypedPointersKHR
+OpExtension "SPV_KHR_untyped_pointers"
+OpMemoryModel Logical GLSL450
+OpEntryPoint GLCompute %main "main" %var
+OpExecutionMode %main LocalSize 1 1 1
+OpDecorate %var NonWritable
+%void = OpTypeVoid
+%voidfn = OpTypeFunction %void
+%float = OpTypeFloat 32
+%ptr = OpTypeUntypedPointerKHR Private
+%var = OpUntypedVariableKHR %ptr Private %float
+%main = OpFunction %void None %voidfn
+%entry = OpLabel
+OpReturn
+OpFunctionEnd
+)";
+
+  CompileSuccessfully(spirv, SPV_ENV_UNIVERSAL_1_4);
+  EXPECT_EQ(SPV_SUCCESS, ValidateInstructions(SPV_ENV_UNIVERSAL_1_4));
+  EXPECT_THAT(getDiagnosticString(), Eq(""));
+}
+
+TEST_F(ValidateDecorations, NonWritableUntypedVarNoDataTypeBad) {
+  const std::string spirv = R"(
+OpCapability Shader
+OpCapability UntypedPointersKHR
+OpExtension "SPV_KHR_untyped_pointers"
+OpMemoryModel Logical GLSL450
+OpEntryPoint GLCompute %main "main"
+OpExecutionMode %main LocalSize 1 1 1
+OpDecorate %var NonWritable
+OpDecorate %var DescriptorSet 0
+OpDecorate %var Binding 0
+%void = OpTypeVoid
+%voidfn = OpTypeFunction %void
+%ptr = OpTypeUntypedPointerKHR StorageBuffer
+%var = OpUntypedVariableKHR %ptr StorageBuffer
+%main = OpFunction %void None %voidfn
+%entry = OpLabel
+OpReturn
+OpFunctionEnd
+)";
+
+  CompileSuccessfully(spirv, SPV_ENV_UNIVERSAL_1_4);
+  EXPECT_EQ(SPV_ERROR_INVALID_ID, ValidateInstructions(SPV_ENV_UNIVERSAL_1_4));
+  EXPECT_THAT(getDiagnosticString(),
+              HasSubstr("Target of NonWritable decoration is invalid"));
 }
 
 TEST_F(ValidateDecorations, NonWritableVarFunctionBad) {

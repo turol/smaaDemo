@@ -1672,6 +1672,40 @@ TEST_F(ValidateImage, ImageTexelPointerResultTypeNotPointer) {
               HasSubstr("Expected Result Type to be a pointer"));
 }
 
+TEST_F(ValidateImage, ImageTexelPointerUntypedResultType) {
+  const std::string str = R"(
+               OpCapability Shader
+               OpCapability UntypedPointersKHR
+               OpExtension "SPV_KHR_untyped_pointers"
+               OpMemoryModel Logical GLSL450
+               OpEntryPoint GLCompute %main "main" %var
+               OpExecutionMode %main LocalSize 1 1 1
+       %void = OpTypeVoid
+       %func = OpTypeFunction %void
+       %uint = OpTypeInt 32 0
+     %uint_0 = OpConstant %uint 0
+     %uint_1 = OpConstant %uint 1
+     %v2uint = OpTypeVector %uint 2
+      %coord = OpConstantComposite %v2uint %uint_0 %uint_0
+      %image = OpTypeImage %uint 2D 0 0 0 2 R32ui
+  %ptr_image = OpTypePointer UniformConstant %image
+  %ptr_texel = OpTypeUntypedPointerKHR Image
+        %var = OpVariable %ptr_image UniformConstant
+       %main = OpFunction %void None %func
+      %label = OpLabel
+      %texel = OpImageTexelPointer %ptr_texel %var %coord %uint_0
+          %a = OpAtomicIAdd %uint %texel %uint_1 %uint_0 %uint_1
+               OpReturn
+               OpFunctionEnd
+)";
+  CompileSuccessfully(str.c_str(), SPV_ENV_UNIVERSAL_1_6);
+  EXPECT_EQ(SPV_ERROR_INVALID_DATA,
+            ValidateInstructions(SPV_ENV_UNIVERSAL_1_6));
+  EXPECT_THAT(getDiagnosticString(),
+              HasSubstr("Expected Result Type to be a pointer declared with "
+                        "OpTypePointer"));
+}
+
 TEST_F(ValidateImage, ImageTexelPointerResultTypeNotImageClass) {
   const std::string body = R"(
 %texel_ptr = OpImageTexelPointer %ptr_image_f32_cube_0101 %private_image_u32_buffer_0002_r32ui %u32_0 %u32_0
@@ -4044,11 +4078,9 @@ TEST_F(ValidateImage, NotGatherWithConstOffsets) {
 
   CompileSuccessfully(GenerateShaderCode(body).c_str());
   ASSERT_EQ(SPV_ERROR_INVALID_DATA, ValidateInstructions());
-  EXPECT_THAT(
-      getDiagnosticString(),
-      HasSubstr(
-          "Image Operand ConstOffsets can only be used with OpImageGather "
-          "and OpImageDrefGather"));
+  EXPECT_THAT(getDiagnosticString(),
+              HasSubstr("Image Operand ConstOffsets can only be used with "
+                        "OpImage*Gather operations."));
 }
 
 TEST_F(ValidateImage, DrefGatherSuccess) {
@@ -4198,6 +4230,24 @@ TEST_F(ValidateImage, ReadNeedCapabilityStorageImageReadWithoutFormatVulkan) {
   EXPECT_THAT(getDiagnosticString(),
               HasSubstr("Capability StorageImageReadWithoutFormat is required "
                         "to read storage image"));
+}
+
+TEST_F(ValidateImage, ReadConstOffsetStorageImageVulkan) {
+  const std::string body = R"(
+%img = OpLoad %type_image_u32_2d_0002 %uniform_image_u32_2d_0002
+%res1 = OpImageRead %u32vec4 %img %u32vec2_01 ConstOffset %s32vec2_01
+)";
+
+  const std::string extra = "\nOpCapability StorageImageReadWithoutFormat\n";
+  spv_target_env env = SPV_ENV_VULKAN_1_0;
+  CompileSuccessfully(
+      GenerateShaderCode(body, extra, "Fragment", "", env).c_str(), env);
+  ASSERT_EQ(SPV_ERROR_INVALID_DATA, ValidateInstructions(env));
+  EXPECT_THAT(getDiagnosticString(),
+              AnyVUID("VUID-StandaloneSpirv-Offset-04865"));
+  EXPECT_THAT(getDiagnosticString(),
+              HasSubstr("can only be used with an image whose 'Sampled' "
+                        "operand is 1"));
 }
 
 TEST_F(ValidateImage, ReadNeedCapabilityImage1D) {
@@ -6054,6 +6104,19 @@ OpExtension "SPV_KHR_vulkan_memory_model"
                           .c_str(),
                       SPV_ENV_UNIVERSAL_1_3);
   ASSERT_EQ(SPV_SUCCESS, ValidateInstructions(SPV_ENV_UNIVERSAL_1_3));
+}
+
+TEST_F(ValidateImage, SparseGatherConstOffsetsSuccess) {
+  const std::string body = R"(
+%img = OpLoad %type_image_f32_2d_0001 %uniform_image_f32_2d_0001
+%sampler = OpLoad %type_sampler %uniform_sampler
+%simg = OpSampledImage %type_sampled_image_f32_2d_0001 %img %sampler
+%res1 = OpImageSparseGather %struct_u32_f32vec4 %simg %f32vec4_0000 %u32_1 ConstOffsets %const_offsets
+%res2 = OpImageSparseDrefGather %struct_u32_f32vec4 %simg %f32vec4_0000 %f32_0_5 ConstOffsets %const_offsets
+)";
+
+  CompileSuccessfully(GenerateShaderCode(body).c_str());
+  ASSERT_EQ(SPV_SUCCESS, ValidateInstructions());
 }
 
 TEST_F(ValidateImage, SparseGatherResultTypeNotStruct) {

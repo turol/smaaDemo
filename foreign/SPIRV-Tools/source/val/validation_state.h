@@ -181,17 +181,6 @@ class ValidationState_t {
   /// Returns true if the id has been defined
   bool IsDefinedId(uint32_t id) const;
 
-  /// Increments the total number of instructions in the file.
-  void increment_total_instructions() { total_instructions_++; }
-
-  /// Increments the total number of functions in the file.
-  void increment_total_functions() { total_functions_++; }
-
-  /// Allocates internal storage. Note, calling this will invalidate any
-  /// pointers to |ordered_instructions_| or |module_functions_| and, hence,
-  /// should only be called at the beginning of validation.
-  void preallocateStorage();
-
   /// Returns the current layout section which is being processed
   ModuleLayoutSection current_layout_section() const;
 
@@ -236,11 +225,7 @@ class ValidationState_t {
   /// Registers |id| as an entry point with |execution_model| and |interfaces|.
   void RegisterEntryPoint(const uint32_t id,
                           spv::ExecutionModel execution_model,
-                          EntryPointDescription&& desc) {
-    entry_points_.push_back(id);
-    entry_point_to_execution_models_[id].insert(execution_model);
-    entry_point_descriptions_[id].emplace_back(desc);
-  }
+                          EntryPointDescription&& desc);
 
   /// Returns a list of entry point function ids
   const std::vector<uint32_t>& entry_points() const { return entry_points_; }
@@ -253,22 +238,16 @@ class ValidationState_t {
 
   /// Registers execution mode for the given entry point.
   void RegisterExecutionModeForEntryPoint(uint32_t entry_point,
-                                          spv::ExecutionMode execution_mode) {
-    entry_point_to_execution_modes_[entry_point].insert(execution_mode);
-  }
+                                          spv::ExecutionMode execution_mode);
 
   /// Registers that the entry point declares its local size
   void RegisterEntryPointLocalSize(uint32_t entry_point,
-                                   const Instruction* inst) {
-    entry_point_to_local_size_or_id_[entry_point] = inst;
-  }
+                                   const Instruction* inst);
 
   /// Registers that the entry point maximum number of primitives
   /// mesh shader will ever emit
   void RegisterEntryPointOutputPrimitivesEXT(uint32_t entry_point,
-                                             const Instruction* inst) {
-    entry_point_to_output_primitives_[entry_point] = inst;
-  }
+                                             const Instruction* inst);
 
   /// Returns the maximum number of primitives mesh shader can emit
   uint32_t GetOutputPrimitivesEXT(uint32_t entry_point) const {
@@ -283,9 +262,7 @@ class ValidationState_t {
   /// Registers that the entry point maximum number of vertices
   /// mesh shader will ever emit
   void RegisterEntryPointOutputVertices(uint32_t entry_point,
-                                        const Instruction* inst) {
-    entry_point_to_output_vertices_[entry_point] = inst;
-  }
+                                        const Instruction* inst);
 
   /// Returns the maximum number of primitives mesh shader can emit
   uint32_t GetOutputVertices(uint32_t entry_point) const {
@@ -346,9 +323,7 @@ class ValidationState_t {
   void ComputeRecursiveEntryPoints();
 
   /// Registers |id| as a graph entry point.
-  void RegisterGraphEntryPoint(const uint32_t id) {
-    graph_entry_points_.push_back(id);
-  }
+  void RegisterGraphEntryPoint(const uint32_t id);
 
   /// Returns a list of graph entry point graph ids
   const std::vector<uint32_t>& graph_entry_points() const {
@@ -364,10 +339,7 @@ class ValidationState_t {
   std::set<uint32_t> EntryPointReferences(uint32_t id) const;
 
   /// Inserts an <id> to the set of functions that are target of OpFunctionCall.
-  void AddFunctionCallTarget(const uint32_t id) {
-    function_call_targets_.insert(id);
-    current_function().AddFunctionCallTarget(id);
-  }
+  void AddFunctionCallTarget(const uint32_t id);
 
   /// Returns whether or not a function<id> is the target of OpFunctionCall.
   bool IsFunctionCallTarget(const uint32_t id) {
@@ -469,15 +441,12 @@ class ValidationState_t {
   void RegisterDebugInstruction(const Instruction* inst);
 
   /// Registers the decoration for the given <id>
-  void RegisterDecorationForId(uint32_t id, const Decoration& dec) {
-    auto& dec_list = id_decorations_[id];
-    dec_list.insert(dec);
-  }
+  void RegisterDecorationForId(uint32_t id, const Decoration& dec);
 
   /// Registers the list of decorations for the given <id>
   template <class InputIt>
   void RegisterDecorationsForId(uint32_t id, InputIt begin, InputIt end) {
-    std::set<Decoration>& cur_decs = id_decorations_[id];
+    std::set<Decoration>& cur_decs = id_decorations(id);
     cur_decs.insert(begin, end);
   }
 
@@ -487,7 +456,7 @@ class ValidationState_t {
   void RegisterDecorationsForStructMember(uint32_t struct_id,
                                           uint32_t member_index, InputIt begin,
                                           InputIt end) {
-    std::set<Decoration>& cur_decs = id_decorations_[struct_id];
+    std::set<Decoration>& cur_decs = id_decorations(struct_id);
     for (InputIt iter = begin; iter != end; ++iter) {
       Decoration dec = *iter;
       dec.set_struct_member_index(member_index);
@@ -498,9 +467,7 @@ class ValidationState_t {
   /// Returns all the decorations for the given <id>. If no decorations exist
   /// for the <id>, it registers an empty set for it in the map and
   /// returns the empty set.
-  std::set<Decoration>& id_decorations(uint32_t id) {
-    return id_decorations_[id];
-  }
+  std::set<Decoration>& id_decorations(uint32_t id);
 
   /// Returns the range of decorations for the given field of the given <id>.
   struct FieldDecorationsIter {
@@ -508,20 +475,7 @@ class ValidationState_t {
     std::set<Decoration>::const_iterator end;
   };
   FieldDecorationsIter id_member_decorations(uint32_t id,
-                                             uint32_t member_index) {
-    const auto& decorations = id_decorations_[id];
-
-    // The decorations are sorted by member_index, so this look up will give the
-    // exact range of decorations for this member index.
-    Decoration min_decoration((spv::Decoration)0, {}, member_index);
-    Decoration max_decoration(spv::Decoration::Max, {}, member_index);
-
-    FieldDecorationsIter result;
-    result.begin = decorations.lower_bound(min_decoration);
-    result.end = decorations.upper_bound(max_decoration);
-
-    return result;
-  }
+                                             uint32_t member_index);
 
   // Returns const pointer to the internal decoration container.
   const std::map<uint32_t, std::set<Decoration>>& id_decorations() const {
@@ -575,8 +529,9 @@ class ValidationState_t {
     return ordered_instructions_;
   }
 
-  /// Returns a map of instructions mapped by their result id
-  const std::unordered_map<uint32_t, Instruction*>& all_definitions() const {
+  /// Returns all instructions with a result id, indexed by that id.
+  // Entries for ids that are not defined are nullptr.
+  const std::vector<Instruction*>& all_definitions() const {
     return all_definitions_;
   }
 
@@ -612,10 +567,10 @@ class ValidationState_t {
   size_t num_local_vars() { return local_vars_.size(); }
 
   /// Inserts a new <id> to the set of Global Variables.
-  void registerGlobalVariable(const uint32_t id) { global_vars_.insert(id); }
+  void registerGlobalVariable(const uint32_t id);
 
   /// Inserts a new <id> to the set of Local Variables.
-  void registerLocalVariable(const uint32_t id) { local_vars_.insert(id); }
+  void registerLocalVariable(const uint32_t id);
 
   // Returns true if using relaxed block layout, equivalent to
   // VK_KHR_relaxed_block_layout.
@@ -630,31 +585,21 @@ class ValidationState_t {
   }
 
   /// Sets the struct nesting depth for a given struct ID
-  void set_struct_nesting_depth(uint32_t id, uint32_t depth) {
-    struct_nesting_depth_[id] = depth;
-  }
+  void set_struct_nesting_depth(uint32_t id, uint32_t depth);
 
   /// Returns the nesting depth of a given structure ID
-  uint32_t struct_nesting_depth(uint32_t id) {
-    return struct_nesting_depth_[id];
-  }
+  uint32_t struct_nesting_depth(uint32_t id);
 
   /// Records the has a nested block/bufferblock decorated struct for a given
   /// struct ID
-  void SetHasNestedBlockOrBufferBlockStruct(uint32_t id, bool has) {
-    struct_has_nested_blockorbufferblock_struct_[id] = has;
-  }
+  void SetHasNestedBlockOrBufferBlockStruct(uint32_t id, bool has);
 
   /// For a given struct ID returns true if it has a nested block/bufferblock
   /// decorated struct
-  bool GetHasNestedBlockOrBufferBlockStruct(uint32_t id) {
-    return struct_has_nested_blockorbufferblock_struct_[id];
-  }
+  bool GetHasNestedBlockOrBufferBlockStruct(uint32_t id);
 
   /// Records that the structure type has a member decorated with a built-in.
-  void RegisterStructTypeWithBuiltInMember(uint32_t id) {
-    builtin_structs_.insert(id);
-  }
+  void RegisterStructTypeWithBuiltInMember(uint32_t id);
 
   /// Returns true if the struct type with the given Id has a BuiltIn member.
   bool IsStructTypeWithBuiltInMember(uint32_t id) const {
@@ -756,6 +701,7 @@ class ValidationState_t {
   bool IsTensorType(uint32_t id) const;
   bool IsDescriptorType(spv::Op opcode) const;
   bool IsDescriptorType(uint32_t id) const;
+  bool IsConcreteType(uint32_t id) const;
   // When |length| is not 0, return true only if the array length is equal to
   // |length| and the array length is not defined by a specialization constant.
   bool IsArrayType(uint32_t id, uint64_t length = 0) const;
@@ -846,9 +792,7 @@ class ValidationState_t {
            pointer_to_uniform_block_.cend();
   }
   // Save the ID of a pointer to uniform block.
-  void RegisterPointerToUniformBlock(uint32_t type_id) {
-    pointer_to_uniform_block_.insert(type_id);
-  }
+  void RegisterPointerToUniformBlock(uint32_t type_id);
   // Is the ID the type of a struct used as a uniform block?
   // The result is only valid after internal method CheckDecorationsOfBuffers
   // has been called.
@@ -857,9 +801,7 @@ class ValidationState_t {
            struct_for_uniform_block_.cend();
   }
   // Save the ID of a struct of a uniform block.
-  void RegisterStructForUniformBlock(uint32_t type_id) {
-    struct_for_uniform_block_.insert(type_id);
-  }
+  void RegisterStructForUniformBlock(uint32_t type_id);
   // Is the ID the type of a pointer to a storage buffer: BufferBlock-decorated
   // struct in uniform storage class, or Block-decorated struct in StorageBuffer
   // storage class? The result is only valid after internal method
@@ -869,9 +811,7 @@ class ValidationState_t {
            pointer_to_storage_buffer_.cend();
   }
   // Save the ID of a pointer to a storage buffer.
-  void RegisterPointerToStorageBuffer(uint32_t type_id) {
-    pointer_to_storage_buffer_.insert(type_id);
-  }
+  void RegisterPointerToStorageBuffer(uint32_t type_id);
   // Is the ID the type of a struct for storage buffer?
   // The result is only valid after internal method CheckDecorationsOfBuffers
   // has been called.
@@ -880,9 +820,7 @@ class ValidationState_t {
            struct_for_storage_buffer_.cend();
   }
   // Save the ID of a struct of a storage buffer.
-  void RegisterStructForStorageBuffer(uint32_t type_id) {
-    struct_for_storage_buffer_.insert(type_id);
-  }
+  void RegisterStructForStorageBuffer(uint32_t type_id);
 
   // Is the ID the type of a pointer to a storage image?  That is, the pointee
   // type is an image type which is known to not use a sampler.
@@ -891,9 +829,7 @@ class ValidationState_t {
            pointer_to_storage_image_.cend();
   }
   // Save the ID of a pointer to a storage image.
-  void RegisterPointerToStorageImage(uint32_t type_id) {
-    pointer_to_storage_image_.insert(type_id);
-  }
+  void RegisterPointerToStorageImage(uint32_t type_id);
 
   // Is the ID the type of a pointer to a tensor?  That is, the pointee
   // type is a tensor type.
@@ -901,9 +837,7 @@ class ValidationState_t {
     return pointer_to_tensor_.find(type_id) != pointer_to_tensor_.cend();
   }
   // Save the ID of a pointer to a tensor.
-  void RegisterPointerToTensor(uint32_t type_id) {
-    pointer_to_tensor_.insert(type_id);
-  }
+  void RegisterPointerToTensor(uint32_t type_id);
 
   // Tries to evaluate a any scalar integer OpConstant as uint64.
   // OpConstantNull is defined as zero for scalar int (will return true)
@@ -912,6 +846,8 @@ class ValidationState_t {
   bool EvalConstantValUint64(uint32_t id, uint64_t* val) const;
   // Same as EvalConstantValUint64 but returns a signed int
   bool EvalConstantValInt64(uint32_t id, int64_t* val) const;
+  // Tries to evaluate a 32-bit scalar float OpConstant
+  bool EvalConstantValFloat32(uint32_t id, float* val) const;
 
   // Tries to evaluate a 32-bit signed or unsigned scalar integer constant.
   // Returns tuple <is_int32, is_const_int32, value>.
@@ -926,18 +862,6 @@ class ValidationState_t {
   std::string Disassemble(const uint32_t* words, uint16_t num_words) const;
 
   // Returns the string name for |decoration|.
-  std::string SpvDecorationString(uint32_t decoration) {
-    const spvtools::OperandDesc* desc = nullptr;
-    if (spvtools::LookupOperand(SPV_OPERAND_TYPE_DECORATION, decoration,
-                                &desc) != SPV_SUCCESS) {
-      return std::string("Unknown");
-    }
-    return std::string(desc->name().data());
-  }
-  std::string SpvDecorationString(spv::Decoration decoration) {
-    return SpvDecorationString(uint32_t(decoration));
-  }
-
   bool CheckForceOpacityMicromap2StateKHRCapabilityRequirement(
       const Instruction* inst, uint32_t flag_operand) {
     bool retval = true;
@@ -1049,11 +973,6 @@ class ValidationState_t {
   /// The version of the SPIR-V.
   uint32_t version_ = 0;
 
-  /// The total number of instructions in the binary.
-  size_t total_instructions_ = 0;
-  /// The total number of functions in the binary.
-  size_t total_functions_ = 0;
-
   /// IDs which have been forward declared but have not been defined
   std::unordered_set<uint32_t> unresolved_forward_ids_;
 
@@ -1089,8 +1008,8 @@ class ValidationState_t {
   /// List of all instructions in the order they appear in the binary
   std::vector<Instruction> ordered_instructions_;
 
-  /// Instructions that can be referenced by Ids
-  std::unordered_map<uint32_t, Instruction*> all_definitions_;
+  /// Instructions that can be referenced by Ids, indexed by result id
+  std::vector<Instruction*> all_definitions_;
 
   /// IDs that are entry points, ie, arguments to OpEntryPoint.
   std::vector<uint32_t> entry_points_;
@@ -1218,8 +1137,8 @@ class ValidationState_t {
   uint32_t shader_debug_info_set_id = 0;
 
   /// Maps ids to friendly names.
-  std::unique_ptr<spvtools::FriendlyNameMapper> friendly_mapper_;
-  spvtools::NameMapper name_mapper_;
+  mutable std::unique_ptr<spvtools::FriendlyNameMapper> friendly_mapper_;
+  mutable spvtools::NameMapper name_mapper_;
 
   /// Variables used to reduce the number of diagnostic messages.
   uint32_t num_of_warnings_;
@@ -1242,6 +1161,7 @@ class ValidationState_t {
   void InspectLineAndFunctionDefinition(std::ostringstream& ss,
                                         const Function& func,
                                         const Instruction& inst);
+  void InspectLineAndVariable(std::ostringstream& ss, const Instruction& inst);
   void InspectEntryPoint(std::ostringstream& ss, const Instruction& inst);
   void InspectDebugFunctionDefinition(std::ostringstream& ss,
                                       const Instruction& function_inst);

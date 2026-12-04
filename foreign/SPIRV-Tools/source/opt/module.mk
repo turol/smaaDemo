@@ -32,6 +32,7 @@ FILES:= \
 	convert_to_half_pass.cpp \
 	convert_to_sampled_image_pass.cpp \
 	convert_to_untyped.cpp \
+	convert_ubo_to_push_constant_pass.cpp \
 	copy_prop_arrays.cpp \
 	dead_branch_elim_pass.cpp \
 	dead_insert_elim_pass.cpp \
@@ -92,6 +93,7 @@ FILES:= \
 	merge_return_pass.cpp \
 	modify_maximal_reconvergence.cpp \
 	module.cpp \
+	nonwritable_propagation_pass.cpp \
 	opextinst_forward_ref_fixup_pass.cpp \
 	optimizer.cpp \
 	pass.cpp \

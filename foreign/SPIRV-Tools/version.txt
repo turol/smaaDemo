@@ -1,7 +1,5 @@
-commit ef96ed763b43b59b33b31b362f09a02b729fa1c9
+commit 340b4c41f92610d914abbf3754ba2354856a580f
 Author: Natalie Chouinard <sudonatalie@google.com>
-Date:   Thu Sep 10 09:28:18 2026 -0400
+Date:   Tue Nov 24 10:16:05 2026 -0500
 
-    Prepare release v2026.4.rc2 (#6874)
-    
-    Update release to include changes in #6870, #6872 and #6873.
+    Prepare release v2026.5 (#7058)

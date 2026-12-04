@@ -461,6 +461,18 @@ spv_result_t ValidateImageOperands(ValidationState_t& _,
               "cannot be used together";
   }
 
+  if (spvIsVulkanEnv(_.context()->target_env)) {
+    if (info.sampled != 1 &&
+        (mask & uint32_t(spv::ImageOperandsMask::Offset |
+                         spv::ImageOperandsMask::ConstOffset |
+                         spv::ImageOperandsMask::ConstOffsets))) {
+      return _.diag(SPV_ERROR_INVALID_DATA, inst)
+             << _.VkErrorID(4865)
+             << "Image Operands Offset, ConstOffset, and ConstOffsets can only "
+                "be used with an image whose 'Sampled' operand is 1";
+    }
+  }
+
   const bool is_implicit_lod = IsImplicitLod(opcode);
   const bool is_explicit_lod = IsExplicitLod(opcode);
   const bool is_valid_lod_operand = IsValidLodOperand(_, opcode);
@@ -657,7 +669,7 @@ spv_result_t ValidateImageOperands(ValidationState_t& _,
         opcode != spv::Op::OpImageGatherQCOM) {
       return _.diag(SPV_ERROR_INVALID_DATA, inst)
              << "Image Operand ConstOffsets can only be used with "
-                "OpImageGather and OpImageDrefGather";
+                "OpImage*Gather operations.";
     }
 
     if (info.dim == spv::Dim::Cube) {
@@ -822,6 +834,8 @@ spv_result_t ValidateImageOperands(ValidationState_t& _,
 
   if (mask & uint32_t(spv::ImageOperandsMask::Offsets)) {
     // TODO: add validation
+    // Skip the operand so the ones after it are read from the right word.
+    word_index++;
   }
 
   if (mask & uint32_t(spv::ImageOperandsMask::Nontemporal)) {
@@ -1443,10 +1457,12 @@ spv_result_t ValidateImageTexelPointer(ValidationState_t& _,
   bool isUntyped = (inst->opcode() == spv::Op::OpUntypedImageTexelPointerEXT);
 
   const auto result_type = _.FindDef(inst->type_id());
-  if (result_type->opcode() != spv::Op::OpTypePointer &&
-      result_type->opcode() != spv::Op::OpTypeUntypedPointerKHR) {
+  const spv::Op expected_pointer =
+      isUntyped ? spv::Op::OpTypeUntypedPointerKHR : spv::Op::OpTypePointer;
+  if (result_type->opcode() != expected_pointer) {
     return _.diag(SPV_ERROR_INVALID_DATA, inst)
-           << "Expected Result Type to be a pointer";
+           << "Expected Result Type to be a pointer declared with Op"
+           << spvOpcodeString(expected_pointer);
   }
 
   const auto storage_class = result_type->GetOperandAs<spv::StorageClass>(1);
@@ -1565,6 +1581,31 @@ spv_result_t ValidateImageTexelPointer(ValidationState_t& _,
              << "Expected the Image Format in Image to be R64i, R64ui, R32f, "
                 "R32i, or R32ui for Vulkan environment using Op"
              << spvOpcodeString(inst->opcode());
+    }
+
+    if (isUntyped) {
+      const uint32_t image_id = inst->GetOperandAs<uint32_t>(3);
+      const Instruction* base_variable =
+          _.FindUntypedBaseVariable(_.FindDef(image_id));
+      if (base_variable &&
+          (base_variable->opcode() == spv::Op::OpVariable ||
+           base_variable->opcode() == spv::Op::OpUntypedVariableKHR)) {
+        const uint32_t base_id = base_variable->id();
+        const bool descriptor_set =
+            _.HasDecoration(base_id, spv::Decoration::DescriptorSet) &&
+            _.HasDecoration(base_id, spv::Decoration::Binding);
+        if (!descriptor_set &&
+            !_.IsBuiltin(base_id, spv::BuiltIn::ResourceHeapEXT)) {
+          return _.diag(SPV_ERROR_INVALID_DATA, inst)
+                 << _.VkErrorID(13743)
+                 << "OpUntypedImageTexelPointerEXT Image <id> "
+                 << _.getIdName(image_id)
+                 << " is derived from the variable <id> "
+                 << _.getIdName(base_id)
+                 << ", which must be decorated with Binding and DescriptorSet, "
+                    "or decorated with BuiltIn ResourceHeapEXT";
+        }
+      }
     }
   }
 
@@ -2461,7 +2502,7 @@ spv_result_t ValidateImageProcessingQCOMDecoration(ValidationState_t& _, int id,
   int texture_id = ld_inst->GetOperandAs<int>(2);  // variable to load
   if (!_.HasDecoration(texture_id, decor)) {
     return _.diag(SPV_ERROR_INVALID_DATA, ld_inst)
-           << "Missing decoration " << _.SpvDecorationString(decor);
+           << "Missing decoration " << spv::DecorationToString(decor);
   }
 
   return SPV_SUCCESS;
@@ -2479,12 +2520,12 @@ spv_result_t ValidateImageProcessing2QCOMWindowDecoration(ValidationState_t& _,
     spv::Decoration decor = spv::Decoration::BlockMatchTextureQCOM;
     if (!_.HasDecoration(texture_id, decor)) {
       return _.diag(SPV_ERROR_INVALID_DATA, ld_inst)
-             << "Missing decoration " << _.SpvDecorationString(decor);
+             << "Missing decoration " << spv::DecorationToString(decor);
     }
     decor = spv::Decoration::BlockMatchSamplerQCOM;
     if (!_.HasDecoration(texture_id, decor)) {
       return _.diag(SPV_ERROR_INVALID_DATA, ld_inst)
-             << "Missing decoration " << _.SpvDecorationString(decor);
+             << "Missing decoration " << spv::DecorationToString(decor);
     }
   } else {
     const Instruction* si_inst = ld_inst;
@@ -2498,7 +2539,7 @@ spv_result_t ValidateImageProcessing2QCOMWindowDecoration(ValidationState_t& _,
     spv::Decoration decor = spv::Decoration::BlockMatchTextureQCOM;
     if (!_.HasDecoration(texture_id, decor)) {
       return _.diag(SPV_ERROR_INVALID_DATA, ld_inst)
-             << "Missing decoration " << _.SpvDecorationString(decor);
+             << "Missing decoration " << spv::DecorationToString(decor);
     }
     int s_idx = si_inst->GetOperandAs<int>(3);  // sampler
     const Instruction* s_ld_inst = _.FindDef(s_idx);
@@ -2510,7 +2551,7 @@ spv_result_t ValidateImageProcessing2QCOMWindowDecoration(ValidationState_t& _,
     decor = spv::Decoration::BlockMatchSamplerQCOM;
     if (!_.HasDecoration(sampler_id, decor)) {
       return _.diag(SPV_ERROR_INVALID_DATA, ld_inst)
-             << "Missing decoration " << _.SpvDecorationString(decor);
+             << "Missing decoration " << spv::DecorationToString(decor);
     }
   }
 

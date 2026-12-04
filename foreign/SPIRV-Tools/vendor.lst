@@ -23,7 +23,6 @@ MODULE.bazel
 PRESUBMIT.py
 README.md
 SECURITY.md
-WORKSPACE
 android_test/Android.mk
 android_test/jni/Application.mk
 android_test/test.cpp
@@ -588,6 +587,8 @@ source/opt/convert_to_sampled_image_pass.cpp
 source/opt/convert_to_sampled_image_pass.h
 source/opt/convert_to_untyped.cpp
 source/opt/convert_to_untyped.h
+source/opt/convert_ubo_to_push_constant_pass.cpp
+source/opt/convert_ubo_to_push_constant_pass.h
 source/opt/copy_prop_arrays.cpp
 source/opt/copy_prop_arrays.h
 source/opt/dataflow.cpp
@@ -713,6 +714,8 @@ source/opt/modify_maximal_reconvergence.cpp
 source/opt/modify_maximal_reconvergence.h
 source/opt/module.cpp
 source/opt/module.h
+source/opt/nonwritable_propagation_pass.cpp
+source/opt/nonwritable_propagation_pass.h
 source/opt/null_pass.h
 source/opt/opextinst_forward_ref_fixup_pass.cpp
 source/opt/opextinst_forward_ref_fixup_pass.h
@@ -1123,6 +1126,7 @@ test/fuzz/fact_manager/dead_block_facts_test.cpp
 test/fuzz/fact_manager/irrelevant_value_facts_test.cpp
 test/fuzz/fuzz_test_util.cpp
 test/fuzz/fuzz_test_util.h
+test/fuzz/fuzzer_pass_add_access_chains_test.cpp
 test/fuzz/fuzzer_pass_add_opphi_synonyms_test.cpp
 test/fuzz/fuzzer_pass_construct_composites_test.cpp
 test/fuzz/fuzzer_pass_donate_modules_test.cpp
@@ -1377,6 +1381,7 @@ test/opt/control_dependence.cpp
 test/opt/convert_relaxed_to_half_test.cpp
 test/opt/convert_to_sampled_image_test.cpp
 test/opt/convert_to_untyped_test.cpp
+test/opt/convert_ubo_to_push_constant_test.cpp
 test/opt/coop_matrix_decode_vector_opt_test.cpp
 test/opt/copy_prop_array_test.cpp
 test/opt/dataflow.cpp
@@ -1464,6 +1469,7 @@ test/opt/loop_optimizations/unswitch.cpp
 test/opt/modify_maximal_reconvergence_test.cpp
 test/opt/module_test.cpp
 test/opt/module_utils.h
+test/opt/nonwritable_propagation_test.cpp
 test/opt/opextinst_forward_ref_fixup_pass_test.cpp
 test/opt/optimizer_test.cpp
 test/opt/pass_fixture.h

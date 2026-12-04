@@ -17,6 +17,7 @@
 // Validation tests for memory/storage
 
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include "gmock/gmock.h"
@@ -2884,6 +2885,99 @@ TEST_F(ValidateMemory, CoopMatLoadMemoryAccessFail) {
               HasSubstr("MakePointerAvailableKHR cannot be used with OpLoad"));
 }
 
+using ValidateCoopMatStride = spvtest::ValidateBase<
+    std::tuple<std::string, bool, std::string, bool, spv_target_env>>;
+
+TEST_P(ValidateCoopMatStride, LoadStoreStrideType) {
+  const auto& suffix = std::get<0>(GetParam());
+  const bool load = std::get<1>(GetParam());
+  const auto& stride_type = std::get<2>(GetParam());
+  const bool dynamic = std::get<3>(GetParam());
+  const auto target = std::get<4>(GetParam());
+  const bool khr = suffix == "KHR";
+  const std::string opcode =
+      std::string("OpCooperativeMatrix") + (load ? "Load" : "Store") + suffix;
+  std::string body = R"(
+OpCapability Shader
+OpCapability Int8
+OpCapability Int16
+OpCapability Int64
+OpCapability VulkanMemoryModel
+OpCapability CooperativeMatrix)" +
+                     suffix + R"(
+OpExtension "SPV_)" + suffix +
+                     R"(_cooperative_matrix"
+OpExtension "SPV_KHR_vulkan_memory_model"
+OpMemoryModel Logical Vulkan
+OpEntryPoint GLCompute %main "main"
+OpExecutionMode %main LocalSize 32 1 1
+%void = OpTypeVoid
+%func = OpTypeFunction %void
+%bool = OpTypeBool
+%false = OpConstantFalse %bool
+%bool_stride = OpConstantTrue %bool
+%f32 = OpTypeFloat 32
+%f32_stride = OpConstant %f32 8
+%u8 = OpTypeInt 8 0
+%i8 = OpTypeInt 8 1
+%u16 = OpTypeInt 16 0
+%i16 = OpTypeInt 16 1
+%u32 = OpTypeInt 32 0
+%i32 = OpTypeInt 32 1
+%u64 = OpTypeInt 64 0
+%i64 = OpTypeInt 64 1
+%u8_stride = OpConstant %u8 8
+%i8_stride = OpConstant %i8 8
+%u16_stride = OpConstant %u16 8
+%i16_stride = OpConstant %i16 8
+%u32_stride = OpConstant %u32 8
+%i32_stride = OpConstant %i32 8
+%u64_stride = OpConstant %u64 8
+%i64_stride = OpConstant %i64 8
+%v2u32 = OpTypeVector %u32 2
+%v2u32_stride = OpConstantComposite %v2u32 %u32_stride %u32_stride
+%subgroup = OpConstant %u32 3
+%use = OpConstant %u32 0
+%matrix = OpTypeCooperativeMatrix)" +
+                     suffix + " %f32 %subgroup %u32_stride %u32_stride" +
+                     (khr ? " %use" : "") + R"(
+%object = OpConstantComposite %matrix %f32_stride
+%ptr = OpTypePointer Workgroup %f32
+%var = OpVariable %ptr Workgroup
+%main = OpFunction %void None %func
+%entry = OpLabel
+)";
+  std::string stride = "%" + stride_type + "_stride";
+  if (dynamic) {
+    body +=
+        "%dynamic_stride = OpCopyObject %" + stride_type + " " + stride + "\n";
+    stride = "%dynamic_stride";
+  }
+  body += load ? "%loaded = " + opcode + " %matrix %var "
+               : opcode + " %var %object ";
+  body += khr ? "%use " + stride : stride + " %false";
+  body += "\nOpReturn\nOpFunctionEnd\n";
+
+  CompileSuccessfully(body.c_str(), target);
+  if (stride_type == "u32" || stride_type == "i32") {
+    EXPECT_EQ(SPV_SUCCESS, ValidateInstructions(target));
+  } else {
+    EXPECT_EQ(SPV_ERROR_INVALID_ID, ValidateInstructions(target));
+    EXPECT_THAT(getDiagnosticString(), HasSubstr("Stride operand <id>"));
+    EXPECT_THAT(getDiagnosticString(),
+                HasSubstr("must be a 32-bit scalar integer type"));
+    EXPECT_THAT(getDiagnosticString(), HasSubstr(opcode));
+  }
+}
+
+INSTANTIATE_TEST_SUITE_P(CooperativeMatrix, ValidateCoopMatStride,
+                         Combine(Values("KHR", "NV"), Values(true, false),
+                                 Values("u8", "i8", "u16", "i16", "u32", "i32",
+                                        "u64", "i64", "f32", "bool", "v2u32"),
+                                 Values(false, true),
+                                 Values(SPV_ENV_UNIVERSAL_1_3,
+                                        SPV_ENV_VULKAN_1_1)));
+
 TEST_F(ValidateMemory, CoopMatInvalidStorageClassFail) {
   const std::string body =
       R"(
@@ -4736,6 +4830,40 @@ OpFunctionEnd
               HasSubstr("Operand type must be a pointer"));
 }
 
+TEST_P(ValidatePointerComparisons, BadOperandTypeBool) {
+  const std::string operation = GetParam();
+
+  std::string spirv = R"(
+OpCapability Shader
+OpCapability Linkage
+OpCapability VariablePointersStorageBuffer
+OpMemoryModel Logical GLSL450
+%void = OpTypeVoid
+%bool = OpTypeBool
+%int = OpTypeInt 32 0
+%true = OpConstantTrue %bool
+%func_ty = OpTypeFunction %void
+%func = OpFunction %void None %func_ty
+%1 = OpLabel
+%equal = )" + operation;
+
+  if (operation == "OpPtrDiff") {
+    spirv += " %int ";
+  } else {
+    spirv += " %bool ";
+  }
+
+  spirv += R"(%true %true
+OpReturn
+OpFunctionEnd
+)";
+
+  CompileSuccessfully(spirv, SPV_ENV_UNIVERSAL_1_4);
+  EXPECT_EQ(SPV_ERROR_INVALID_ID, ValidateInstructions(SPV_ENV_UNIVERSAL_1_4));
+  EXPECT_THAT(getDiagnosticString(),
+              HasSubstr("Operand type must be a pointer"));
+}
+
 TEST_P(ValidatePointerComparisons, BadStorageClassWorkgroup) {
   const std::string operation = GetParam();
 
@@ -5230,6 +5358,38 @@ OpReturn
 OpFunctionEnd
 )";
 
+  CompileSuccessfully(spirv, SPV_ENV_VULKAN_1_1);
+  EXPECT_EQ(SPV_ERROR_INVALID_ID, ValidateInstructions(SPV_ENV_VULKAN_1_1));
+  EXPECT_THAT(getDiagnosticString(),
+              AnyVUID("VUID-StandaloneSpirv-OpTypeImage-06924"));
+  EXPECT_THAT(
+      getDiagnosticString(),
+      HasSubstr("Cannot store to OpTypeImage, OpTypeSampler, "
+                "OpTypeSampledImage, or OpTypeAccelerationStructureKHR"));
+}
+
+TEST_F(ValidateMemory, CopyMemoryToImage) {
+  const std::string spirv = R"(
+OpCapability Shader
+OpMemoryModel Logical GLSL450
+OpEntryPoint GLCompute %main "main"
+OpExecutionMode %main LocalSize 1 1 1
+OpDecorate %uc_var DescriptorSet 0
+OpDecorate %uc_var Binding 0
+%void = OpTypeVoid
+%int = OpTypeInt 32 0
+%img = OpTypeImage %int 2D 2 0 0 2 R32i
+%ptr_uc_img = OpTypePointer UniformConstant %img
+%ptr_img = OpTypePointer Function %img
+%uc_var = OpVariable %ptr_uc_img UniformConstant
+%void_fn = OpTypeFunction %void
+%main = OpFunction %void None %void_fn
+%entry = OpLabel
+%var = OpVariable %ptr_img Function
+OpCopyMemory %var %uc_var
+OpReturn
+OpFunctionEnd
+)";
   CompileSuccessfully(spirv, SPV_ENV_VULKAN_1_1);
   EXPECT_EQ(SPV_ERROR_INVALID_ID, ValidateInstructions(SPV_ENV_VULKAN_1_1));
   EXPECT_THAT(getDiagnosticString(),
@@ -6016,6 +6176,38 @@ OpMemberDecorate %block 0 Offset 0
   EXPECT_EQ(SPV_SUCCESS, ValidateInstructions(SPV_ENV_UNIVERSAL_1_3));
 }
 
+TEST_F(ValidateMemory, SmallStoragePushConstantPointerToHalf) {
+  // The block holds a 64-bit pointer, not a 16-bit value, so it doesn't need
+  // StoragePushConstant16.
+  const std::string spirv = R"(
+OpCapability Shader
+OpCapability PhysicalStorageBufferAddresses
+OpCapability StorageBuffer16BitAccess
+OpExtension "SPV_KHR_physical_storage_buffer"
+OpExtension "SPV_KHR_16bit_storage"
+OpMemoryModel PhysicalStorageBuffer64 GLSL450
+OpEntryPoint GLCompute %main "main" %var
+OpExecutionMode %main LocalSize 1 1 1
+OpDecorate %block Block
+OpMemberDecorate %block 0 Offset 0
+%void = OpTypeVoid
+%void_fn = OpTypeFunction %void
+%half = OpTypeFloat 16
+%half4 = OpTypeVector %half 4
+%ptr_psb_half4 = OpTypePointer PhysicalStorageBuffer %half4
+%block = OpTypeStruct %ptr_psb_half4
+%ptr_block = OpTypePointer PushConstant %block
+%var = OpVariable %ptr_block PushConstant
+%main = OpFunction %void None %void_fn
+%entry = OpLabel
+OpReturn
+OpFunctionEnd
+)";
+
+  CompileSuccessfully(spirv, SPV_ENV_VULKAN_1_2);
+  EXPECT_EQ(SPV_SUCCESS, ValidateInstructions(SPV_ENV_VULKAN_1_2));
+}
+
 TEST_F(ValidateMemory, VulkanStorageBufferNotAStruct) {
   const std::string spirv = R"(
 OpCapability Shader
@@ -6212,6 +6404,310 @@ OpFunctionEnd
               HasSubstr("Variable struct member decorated with Invariant must "
                         "only be identified with the Input or Output storage "
                         "class in Vulkan environment."));
+}
+
+TEST_F(ValidateMemory, PhysicalStorageBufferBool) {
+  const std::string spirv = R"(
+OpCapability Shader
+OpCapability PhysicalStorageBufferAddresses
+OpExtension "SPV_KHR_physical_storage_buffer"
+OpMemoryModel PhysicalStorageBuffer64 GLSL450
+OpEntryPoint GLCompute %main "main"
+OpExecutionMode %main LocalSize 1 1 1
+%void = OpTypeVoid
+%void_fn = OpTypeFunction %void
+%bool = OpTypeBool
+%ptr = OpTypePointer PhysicalStorageBuffer %bool
+%main = OpFunction %void None %void_fn
+%label = OpLabel
+OpReturn
+OpFunctionEnd
+)";
+
+  CompileSuccessfully(spirv, SPV_ENV_UNIVERSAL_1_5);
+  EXPECT_EQ(SPV_ERROR_INVALID_ID, ValidateInstructions(SPV_ENV_UNIVERSAL_1_5));
+  EXPECT_THAT(getDiagnosticString(),
+              HasSubstr("contains an OpTypeBool, which must not be used with "
+                        "the PhysicalStorageBuffer Storage Class"));
+}
+
+TEST_F(ValidateMemory, VulkanPhysicalStorageBufferBoolInStruct) {
+  const std::string spirv = R"(
+OpCapability Shader
+OpCapability PhysicalStorageBufferAddresses
+OpExtension "SPV_KHR_physical_storage_buffer"
+OpMemoryModel PhysicalStorageBuffer64 GLSL450
+OpEntryPoint GLCompute %main "main"
+OpExecutionMode %main LocalSize 1 1 1
+OpDecorate %runtime_array ArrayStride 4
+OpMemberDecorate %block 0 Offset 0
+OpDecorate %block Block
+%void = OpTypeVoid
+%void_fn = OpTypeFunction %void
+%bool = OpTypeBool
+%runtime_array = OpTypeRuntimeArray %bool
+%block = OpTypeStruct %runtime_array
+%ptr = OpTypePointer PhysicalStorageBuffer %block
+%main = OpFunction %void None %void_fn
+%label = OpLabel
+OpReturn
+OpFunctionEnd
+)";
+
+  CompileSuccessfully(spirv, SPV_ENV_VULKAN_1_3);
+  EXPECT_EQ(SPV_ERROR_INVALID_ID, ValidateInstructions(SPV_ENV_VULKAN_1_3));
+  EXPECT_THAT(getDiagnosticString(),
+              HasSubstr("contains an OpTypeBool, which must not be used with "
+                        "the PhysicalStorageBuffer Storage Class"));
+}
+
+TEST_F(ValidateMemory, VulkanPhysicalStorageBufferBoolUntypedLoad) {
+  const std::string spirv = R"(
+OpCapability Shader
+OpCapability PhysicalStorageBufferAddresses
+OpCapability UntypedPointersKHR
+OpCapability Int64
+OpExtension "SPV_KHR_physical_storage_buffer"
+OpExtension "SPV_KHR_untyped_pointers"
+OpMemoryModel PhysicalStorageBuffer64 GLSL450
+OpEntryPoint GLCompute %main "main"
+OpExecutionMode %main LocalSize 1 1 1
+%void = OpTypeVoid
+%void_fn = OpTypeFunction %void
+%bool = OpTypeBool
+%true = OpConstantTrue %bool
+%ulong = OpTypeInt 64 0
+%addr = OpConstant %ulong 0
+%ptr = OpTypeUntypedPointerKHR PhysicalStorageBuffer
+%main = OpFunction %void None %void_fn
+%label = OpLabel
+%p = OpConvertUToPtr %ptr %addr
+%load = OpLoad %bool %p Aligned 4
+OpReturn
+OpFunctionEnd
+)";
+
+  CompileSuccessfully(spirv, SPV_ENV_VULKAN_1_3);
+  EXPECT_EQ(SPV_ERROR_INVALID_ID, ValidateInstructions(SPV_ENV_VULKAN_1_3));
+  EXPECT_THAT(getDiagnosticString(),
+              HasSubstr("[%bool]' contains an OpTypeBool, which must not "
+                        "be used in the PhysicalStorageBuffer storage class"));
+}
+
+TEST_F(ValidateMemory, VulkanPhysicalStorageBufferBoolUntypedStore) {
+  const std::string spirv = R"(
+OpCapability Shader
+OpCapability PhysicalStorageBufferAddresses
+OpCapability UntypedPointersKHR
+OpCapability Int64
+OpExtension "SPV_KHR_physical_storage_buffer"
+OpExtension "SPV_KHR_untyped_pointers"
+OpMemoryModel PhysicalStorageBuffer64 GLSL450
+OpEntryPoint GLCompute %main "main"
+OpExecutionMode %main LocalSize 1 1 1
+%void = OpTypeVoid
+%void_fn = OpTypeFunction %void
+%bool = OpTypeBool
+%true = OpConstantTrue %bool
+%ulong = OpTypeInt 64 0
+%addr = OpConstant %ulong 0
+%ptr = OpTypeUntypedPointerKHR PhysicalStorageBuffer
+%main = OpFunction %void None %void_fn
+%label = OpLabel
+%p = OpConvertUToPtr %ptr %addr
+OpStore %p %true Aligned 4
+OpReturn
+OpFunctionEnd
+)";
+
+  CompileSuccessfully(spirv, SPV_ENV_VULKAN_1_3);
+  EXPECT_EQ(SPV_ERROR_INVALID_ID, ValidateInstructions(SPV_ENV_VULKAN_1_3));
+  EXPECT_THAT(getDiagnosticString(),
+              HasSubstr("[%bool]' contains an OpTypeBool, which must not "
+                        "be used in the PhysicalStorageBuffer storage class"));
+}
+
+TEST_F(ValidateMemory, VulkanPhysicalStorageBufferBoolUntypedAccessChain) {
+  const std::string spirv = R"(
+OpCapability Shader
+OpCapability PhysicalStorageBufferAddresses
+OpCapability UntypedPointersKHR
+OpCapability Int64
+OpExtension "SPV_KHR_physical_storage_buffer"
+OpExtension "SPV_KHR_untyped_pointers"
+OpMemoryModel PhysicalStorageBuffer64 GLSL450
+OpEntryPoint GLCompute %main "main"
+OpExecutionMode %main LocalSize 1 1 1
+OpDecorate %array ArrayStride 4
+OpDecorate %block Block
+OpMemberDecorate %block 0 Offset 0
+%void = OpTypeVoid
+%void_fn = OpTypeFunction %void
+%bool = OpTypeBool
+%true = OpConstantTrue %bool
+%ulong = OpTypeInt 64 0
+%addr = OpConstant %ulong 0
+%ptr = OpTypeUntypedPointerKHR PhysicalStorageBuffer
+%int = OpTypeInt 32 1
+%int_0 = OpConstant %int 0
+%array = OpTypeRuntimeArray %bool
+%block = OpTypeStruct %array
+%main = OpFunction %void None %void_fn
+%label = OpLabel
+%p = OpConvertUToPtr %ptr %addr
+%ac = OpUntypedAccessChainKHR %ptr %block %p %int_0 %int_0
+OpReturn
+OpFunctionEnd
+)";
+
+  CompileSuccessfully(spirv, SPV_ENV_VULKAN_1_3);
+  EXPECT_EQ(SPV_ERROR_INVALID_ID, ValidateInstructions(SPV_ENV_VULKAN_1_3));
+  EXPECT_THAT(getDiagnosticString(),
+              HasSubstr("contains an OpTypeBool, which must not be used in "
+                        "the PhysicalStorageBuffer storage class"));
+}
+
+TEST_F(ValidateMemory, VulkanStorageBufferBoolUntypedLoad) {
+  const std::string spirv = R"(
+OpCapability Shader
+OpCapability UntypedPointersKHR
+OpExtension "SPV_KHR_untyped_pointers"
+OpMemoryModel Logical GLSL450
+OpEntryPoint GLCompute %main "main" %var
+OpExecutionMode %main LocalSize 1 1 1
+OpDecorate %block Block
+OpMemberDecorate %block 0 Offset 0
+OpDecorate %var DescriptorSet 0
+OpDecorate %var Binding 0
+%void = OpTypeVoid
+%void_fn = OpTypeFunction %void
+%bool = OpTypeBool
+%uint = OpTypeInt 32 0
+%block = OpTypeStruct %uint
+%ptr = OpTypeUntypedPointerKHR StorageBuffer
+%var = OpUntypedVariableKHR %ptr StorageBuffer %block
+%main = OpFunction %void None %void_fn
+%label = OpLabel
+%load = OpLoad %bool %var
+OpReturn
+OpFunctionEnd
+)";
+
+  CompileSuccessfully(spirv, SPV_ENV_VULKAN_1_3);
+  EXPECT_EQ(SPV_ERROR_INVALID_ID, ValidateInstructions(SPV_ENV_VULKAN_1_3));
+  EXPECT_THAT(getDiagnosticString(),
+              HasSubstr("[%bool]' contains an OpTypeBool, which must not "
+                        "be used in the StorageBuffer storage class"));
+}
+
+TEST_F(ValidateMemory, VulkanStorageBufferBoolUntypedAccessChain) {
+  const std::string spirv = R"(
+OpCapability Shader
+OpCapability UntypedPointersKHR
+OpExtension "SPV_KHR_untyped_pointers"
+OpMemoryModel Logical GLSL450
+OpEntryPoint GLCompute %main "main" %var
+OpExecutionMode %main LocalSize 1 1 1
+OpDecorate %block Block
+OpMemberDecorate %block 0 Offset 0
+OpDecorate %bool_block Block
+OpMemberDecorate %bool_block 0 Offset 0
+OpDecorate %var DescriptorSet 0
+OpDecorate %var Binding 0
+%void = OpTypeVoid
+%void_fn = OpTypeFunction %void
+%bool = OpTypeBool
+%uint = OpTypeInt 32 0
+%uint_0 = OpConstant %uint 0
+%block = OpTypeStruct %uint
+%bool_block = OpTypeStruct %bool
+%ptr = OpTypeUntypedPointerKHR StorageBuffer
+%var = OpUntypedVariableKHR %ptr StorageBuffer %block
+%main = OpFunction %void None %void_fn
+%label = OpLabel
+%ac = OpUntypedAccessChainKHR %ptr %bool_block %var %uint_0
+OpReturn
+OpFunctionEnd
+)";
+
+  CompileSuccessfully(spirv, SPV_ENV_VULKAN_1_3);
+  EXPECT_EQ(SPV_ERROR_INVALID_ID, ValidateInstructions(SPV_ENV_VULKAN_1_3));
+  EXPECT_THAT(getDiagnosticString(),
+              HasSubstr("contains an OpTypeBool, which must not be used in "
+                        "the StorageBuffer storage class"));
+}
+
+TEST_F(ValidateMemory, VulkanWorkgroupExplicitLayoutBool) {
+  const std::string spirv = R"(
+OpCapability Shader
+OpCapability WorkgroupMemoryExplicitLayoutKHR
+OpExtension "SPV_KHR_workgroup_memory_explicit_layout"
+OpMemoryModel Logical GLSL450
+OpEntryPoint GLCompute %main "main" %var
+OpExecutionMode %main LocalSize 1 1 1
+OpDecorate %block Block
+OpMemberDecorate %block 0 Offset 0
+OpMemberDecorate %block 1 Offset 4
+%void = OpTypeVoid
+%void_fn = OpTypeFunction %void
+%bool = OpTypeBool
+%uint = OpTypeInt 32 0
+%block = OpTypeStruct %bool %uint
+%ptr = OpTypePointer Workgroup %block
+%var = OpVariable %ptr Workgroup
+%main = OpFunction %void None %void_fn
+%label = OpLabel
+OpReturn
+OpFunctionEnd
+)";
+
+  CompileSuccessfully(spirv, SPV_ENV_VULKAN_1_3);
+  EXPECT_EQ(SPV_ERROR_INVALID_ID, ValidateInstructions(SPV_ENV_VULKAN_1_3));
+  EXPECT_THAT(getDiagnosticString(),
+              HasSubstr("contains an OpTypeBool, which must not be used in "
+                        "the Workgroup storage class"));
+}
+
+TEST_F(ValidateMemory, VulkanBufferPointerBool) {
+  const std::string spirv = R"(
+OpCapability Shader
+OpCapability UntypedPointersKHR
+OpCapability DescriptorHeapEXT
+OpExtension "SPV_EXT_descriptor_heap"
+OpExtension "SPV_KHR_untyped_pointers"
+OpMemoryModel Logical GLSL450
+OpEntryPoint GLCompute %main "main" %resource_heap
+OpExecutionMode %main LocalSize 1 1 1
+OpDecorate %resource_heap BuiltIn ResourceHeapEXT
+OpDecorate %block Block
+OpMemberDecorate %block 0 Offset 0
+OpDecorateId %buffer_array ArrayStrideIdEXT %stride
+%void = OpTypeVoid
+%void_fn = OpTypeFunction %void
+%bool = OpTypeBool
+%uint = OpTypeInt 32 0
+%uint_0 = OpConstant %uint 0
+%block = OpTypeStruct %bool
+%ptr_uc = OpTypeUntypedPointerKHR UniformConstant
+%resource_heap = OpUntypedVariableKHR %ptr_uc UniformConstant
+%ptr_sb = OpTypeUntypedPointerKHR StorageBuffer
+%buffer = OpTypeBufferEXT StorageBuffer
+%stride = OpConstantSizeOfEXT %uint %buffer
+%buffer_array = OpTypeRuntimeArray %buffer
+%main = OpFunction %void None %void_fn
+%label = OpLabel
+%heap_ptr = OpUntypedAccessChainKHR %ptr_uc %buffer_array %resource_heap %uint_0
+%buffer_ptr = OpBufferPointerEXT %ptr_sb %heap_ptr
+%ac = OpUntypedAccessChainKHR %ptr_sb %block %buffer_ptr %uint_0
+OpReturn
+OpFunctionEnd
+)";
+
+  CompileSuccessfully(spirv, SPV_ENV_VULKAN_1_4);
+  EXPECT_EQ(SPV_ERROR_INVALID_ID, ValidateInstructions(SPV_ENV_VULKAN_1_4));
+  EXPECT_THAT(getDiagnosticString(),
+              HasSubstr("contains an OpTypeBool, which must not be used in "
+                        "the StorageBuffer storage class"));
 }
 
 TEST_F(ValidateMemory, PhysicalStorageBufferPtrEqual) {
@@ -6466,6 +6962,82 @@ OpFunctionEnd
   EXPECT_EQ(SPV_SUCCESS, ValidateInstructions());
 }
 
+TEST_F(ValidateMemory, UntypedVariableLengthArrayGood) {
+  const std::string spirv = R"(
+OpCapability Kernel
+OpCapability Addresses
+OpCapability Linkage
+OpCapability UntypedPointersKHR
+OpCapability VariableLengthArrayINTEL
+OpCapability UntypedVariableLengthArrayINTEL
+OpExtension "SPV_KHR_untyped_pointers"
+OpExtension "SPV_INTEL_variable_length_array"
+OpMemoryModel Physical32 OpenCL
+%void = OpTypeVoid
+%uint = OpTypeInt 32 0
+%float = OpTypeFloat 32
+%size = OpConstant %uint 4
+%ptr = OpTypeUntypedPointerKHR Function
+%fn_type = OpTypeFunction %void
+%fn = OpFunction %void None %fn_type
+%entry = OpLabel
+%state = OpSaveMemoryINTEL %ptr
+%array = OpUntypedVariableLengthArrayINTEL %ptr %uint %size
+OpRestoreMemoryINTEL %state
+OpReturn
+OpFunctionEnd
+)";
+
+  CompileSuccessfully(spirv);
+  EXPECT_EQ(SPV_SUCCESS, ValidateInstructions());
+}
+
+using ValidateUntypedVariableLengthArrayBad =
+    spvtest::ValidateBase<std::pair<std::string, std::string>>;
+
+TEST_P(ValidateUntypedVariableLengthArrayBad, InvalidOperands) {
+  const std::string spirv = R"(
+OpCapability Kernel
+OpCapability Addresses
+OpCapability Linkage
+OpCapability UntypedPointersKHR
+OpCapability VariableLengthArrayINTEL
+OpCapability UntypedVariableLengthArrayINTEL
+OpExtension "SPV_KHR_untyped_pointers"
+OpExtension "SPV_INTEL_variable_length_array"
+OpMemoryModel Physical32 OpenCL
+%void = OpTypeVoid
+%uint = OpTypeInt 32 0
+%float = OpTypeFloat 32
+%float_size = OpConstant %float 4
+%size = OpConstant %uint 4
+%ptr = OpTypeUntypedPointerKHR Function
+%private_ptr = OpTypeUntypedPointerKHR CrossWorkgroup
+%fn_type = OpTypeFunction %void
+%fn = OpFunction %void None %fn_type
+%entry = OpLabel
+%state = OpSaveMemoryINTEL %ptr
+%array = OpUntypedVariableLengthArrayINTEL )" +
+                            GetParam().first + R"(
+OpRestoreMemoryINTEL %state
+OpReturn
+OpFunctionEnd
+)";
+
+  CompileSuccessfully(spirv);
+  EXPECT_EQ(SPV_ERROR_INVALID_ID, ValidateInstructions());
+  EXPECT_THAT(getDiagnosticString(), HasSubstr(GetParam().second));
+}
+
+INSTANTIATE_TEST_SUITE_P(
+    ValidateMemory, ValidateUntypedVariableLengthArrayBad,
+    Values(std::make_pair("%uint %uint %size", "Result Type"),
+           std::make_pair("%private_ptr %uint %size", "Result Type"),
+           std::make_pair("%ptr %size %size", "Element Type"),
+           std::make_pair("%ptr %void %size", "Element Type"),
+           std::make_pair("%ptr %uint %uint", "Length"),
+           std::make_pair("%ptr %uint %float_size", "Length")));
+
 TEST_F(ValidateMemory, UntypedVariableGood) {
   const std::string spirv = R"(
 OpCapability Shader
@@ -6499,6 +7071,28 @@ OpMemoryModel Logical GLSL450
 
   CompileSuccessfully(spirv);
   EXPECT_EQ(SPV_SUCCESS, ValidateInstructions());
+}
+
+TEST_F(ValidateMemory, UntypedVariableNoDataTypeEntryPointInterface) {
+  const std::string spirv = R"(
+OpCapability Shader
+OpCapability UntypedPointersKHR
+OpExtension "SPV_KHR_untyped_pointers"
+OpMemoryModel Logical GLSL450
+OpEntryPoint GLCompute %main "main" %var
+OpExecutionMode %main LocalSize 1 1 1
+%void = OpTypeVoid
+%void_fn = OpTypeFunction %void
+%ptr = OpTypeUntypedPointerKHR StorageBuffer
+%var = OpUntypedVariableKHR %ptr StorageBuffer
+%main = OpFunction %void None %void_fn
+%entry = OpLabel
+OpReturn
+OpFunctionEnd
+)";
+
+  CompileSuccessfully(spirv, SPV_ENV_UNIVERSAL_1_6);
+  EXPECT_EQ(SPV_SUCCESS, ValidateInstructions(SPV_ENV_UNIVERSAL_1_6));
 }
 
 TEST_F(ValidateMemory, UntypedVariableNoDataTypeFunction) {
