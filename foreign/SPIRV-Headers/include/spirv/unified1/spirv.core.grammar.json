@@ -5861,6 +5861,132 @@
       "version" : "None"
     },
     {
+      "opname" : "OpGetInstanceCustomIndexAtLevelAMDX",
+      "class"  : "Reserved",
+      "opcode" : 5193,
+      "operands" : [
+        { "kind" : "IdResultType" },
+        { "kind" : "IdResult" },
+        { "kind" : "IdRef", "name" : "Level" }
+      ],
+      "capabilities" : [ "RayTracingMultiLevelAccelerationStructureAMDX" ],
+      "provisional" : true,
+      "version" : "None"
+    },
+    {
+      "opname" : "OpGetInstanceIdAtLevelAMDX",
+      "class"  : "Reserved",
+      "opcode" : 5194,
+      "operands" : [
+        { "kind" : "IdResultType" },
+        { "kind" : "IdResult" },
+        { "kind" : "IdRef", "name" : "Level" }
+      ],
+      "capabilities" : [ "RayTracingMultiLevelAccelerationStructureAMDX" ],
+      "provisional" : true,
+      "version" : "None"
+    },
+    {
+      "opname" : "OpGetObjectToWorldAtLevelAMDX",
+      "class"  : "Reserved",
+      "opcode" : 5195,
+      "operands" : [
+        { "kind" : "IdResultType" },
+        { "kind" : "IdResult" },
+        { "kind" : "IdRef", "name" : "Level" }
+      ],
+      "capabilities" : [ "RayTracingMultiLevelAccelerationStructureAMDX" ],
+      "provisional" : true,
+      "version" : "None"
+    },
+    {
+      "opname" : "OpGetWorldToObjectAtLevelAMDX",
+      "class"  : "Reserved",
+      "opcode" : 5196,
+      "operands" : [
+        { "kind" : "IdResultType" },
+        { "kind" : "IdResult" },
+        { "kind" : "IdRef", "name" : "Level" }
+      ],
+      "capabilities" : [ "RayTracingMultiLevelAccelerationStructureAMDX" ],
+      "provisional" : true,
+      "version" : "None"
+    },
+    {
+      "opname" : "OpRayQueryGetIntersectionInstanceLevelAMDX",
+      "class"  : "Reserved",
+      "opcode" : 5197,
+      "operands" : [
+        { "kind" : "IdResultType" },
+        { "kind" : "IdResult" },
+        { "kind" : "IdRef", "name" : "Ray Query" },
+        { "kind" : "IdRef", "name" : "Intersection" }
+      ],
+      "capabilities" : [ "RayQueryMultiLevelAccelerationStructureAMDX" ],
+      "provisional" : true,
+      "version" : "None"
+    },
+    {
+      "opname" : "OpRayQueryGetIntersectionInstanceCustomIndexAtLevelAMDX",
+      "class"  : "Reserved",
+      "opcode" : 5198,
+      "operands" : [
+        { "kind" : "IdResultType" },
+        { "kind" : "IdResult" },
+        { "kind" : "IdRef", "name" : "Ray Query" },
+        { "kind" : "IdRef", "name" : "Intersection" },
+        { "kind" : "IdRef", "name" : "Level" }
+      ],
+      "capabilities" : [ "RayQueryMultiLevelAccelerationStructureAMDX" ],
+      "provisional" : true,
+      "version" : "None"
+    },
+    {
+      "opname" : "OpRayQueryGetIntersectionInstanceIdAtLevelAMDX",
+      "class"  : "Reserved",
+      "opcode" : 5199,
+      "operands" : [
+        { "kind" : "IdResultType" },
+        { "kind" : "IdResult" },
+        { "kind" : "IdRef", "name" : "Ray Query" },
+        { "kind" : "IdRef", "name" : "Intersection" },
+        { "kind" : "IdRef", "name" : "Level" }
+      ],
+      "capabilities" : [ "RayQueryMultiLevelAccelerationStructureAMDX" ],
+      "provisional" : true,
+      "version" : "None"
+    },
+    {
+      "opname" : "OpRayQueryGetIntersectionObjectToWorldAtLevelAMDX",
+      "class"  : "Reserved",
+      "opcode" : 5200,
+      "operands" : [
+        { "kind" : "IdResultType" },
+        { "kind" : "IdResult" },
+        { "kind" : "IdRef", "name" : "Ray Query" },
+        { "kind" : "IdRef", "name" : "Intersection" },
+        { "kind" : "IdRef", "name" : "Level" }
+      ],
+      "capabilities" : [ "RayQueryMultiLevelAccelerationStructureAMDX" ],
+      "provisional" : true,
+      "version" : "None"
+    },
+    {
+      "opname" : "OpRayQueryGetIntersectionWorldToObjectAtLevelAMDX",
+      "class"  : "Reserved",
+      "opcode" : 5201,
+      "operands" : [
+        { "kind" : "IdResultType" },
+        { "kind" : "IdResult" },
+        { "kind" : "IdRef", "name" : "Ray Query" },
+        { "kind" : "IdRef", "name" : "Intersection" },
+        { "kind" : "IdRef", "name" : "Level" }
+      ],
+      "capabilities" : [ "RayQueryMultiLevelAccelerationStructureAMDX" ],
+      "provisional" : true,
+      "version" : "None"
+    },
+    {
       "opname" : "OpHitObjectRecordHitMotionNV",
       "class"  : "Reserved",
       "opcode" : 5249,
@@ -5880,7 +6006,7 @@
         { "kind" : "IdRef", "name" : "Current Time" },
         { "kind" : "IdRef", "name" : "HitObject Attributes" }
       ],
-      "capabilities" : [ "ShaderInvocationReorderNV", "RayTracingMotionBlurNV" ],
+      "capabilities" : [ "ShaderInvocationReorderNV" ],
       "version" : "None"
     },
     {
@@ -5902,7 +6028,7 @@
         { "kind" : "IdRef", "name" : "Current Time" },
         { "kind" : "IdRef", "name" : "HitObject Attributes" }
       ],
-      "capabilities" : [ "ShaderInvocationReorderNV", "RayTracingMotionBlurNV" ],
+      "capabilities" : [ "ShaderInvocationReorderNV" ],
       "version" : "None"
     },
     {
@@ -5918,7 +6044,7 @@
         { "kind" : "IdRef", "name" : "TMax" },
         { "kind" : "IdRef", "name" : "Current Time" }
       ],
-      "capabilities" : [ "ShaderInvocationReorderNV", "RayTracingMotionBlurNV" ],
+      "capabilities" : [ "ShaderInvocationReorderNV" ],
       "version" : "None"
     },
     {
@@ -5988,7 +6114,7 @@
         { "kind" : "IdRef", "name" : "Time"},
         { "kind" : "IdRef", "name" : "Payload"}
       ],
-      "capabilities" : [ "ShaderInvocationReorderNV", "RayTracingMotionBlurNV" ],
+      "capabilities" : [ "ShaderInvocationReorderNV" ],
       "version" : "None"
     },
     {
@@ -6585,7 +6711,7 @@
         { "kind" : "IdRef", "name" : "Ray Tmax" },
         { "kind" : "IdRef", "name" : "Current Time" }
       ],
-      "capabilities" : [ "ShaderInvocationReorderEXT", "RayTracingMotionBlurNV" ],
+      "capabilities" : [ "ShaderInvocationReorderEXT" ],
       "version" : "None"
     },
     {
@@ -6680,7 +6806,7 @@
         { "kind" : "IdRef", "quantifier" : "?", "name" : "Hint" },
         { "kind" : "IdRef", "quantifier" : "?", "name" : "Bits" }
       ],
-      "capabilities" : [ "ShaderInvocationReorderEXT", "RayTracingMotionBlurNV" ],
+      "capabilities" : [ "ShaderInvocationReorderEXT" ],
       "version" : "None"
     },
     {
@@ -6756,7 +6882,7 @@
         { "kind" : "IdRef", "name" : "Current Time"},
         { "kind" : "IdRef", "name" : "Payload"}
       ],
-      "capabilities" : [ "ShaderInvocationReorderEXT", "RayTracingMotionBlurNV" ],
+      "capabilities" : [ "ShaderInvocationReorderEXT" ],
       "version" : "None"
     },
     {
@@ -6789,7 +6915,7 @@
         { "kind" : "IdResult"},
         { "kind" : "IdRef", "name" : "Hit Object" }
       ],
-      "capabilities" : [ "ShaderInvocationReorderEXT" , "RayTracingMotionBlurNV" ],
+      "capabilities" : [ "ShaderInvocationReorderEXT" ],
       "version" : "None"
     },
     {
@@ -11421,6 +11547,34 @@
       "version" : "None"
     },
     {
+      "opname" : "OpStochasticRoundFToFINTEL",
+      "class"  : "Conversion",
+      "opcode" : 6217,
+      "operands" : [
+        { "kind" : "IdResultType" },
+        { "kind" : "IdResult" },
+        { "kind" : "IdRef",                     "name" : "Value" },
+        { "kind" : "IdRef",                     "name" : "Seed" },
+        { "kind" : "IdRef", "quantifier" : "?", "name" : "Next Seed" }
+      ],
+      "capabilities" : [ "FloatConversionsFToFINTEL" ],
+      "version" : "None"
+    },
+    {
+      "opname" : "OpClampStochasticRoundFToSINTEL",
+      "class"  : "Conversion",
+      "opcode" : 6219,
+      "operands" : [
+        { "kind" : "IdResultType" },
+        { "kind" : "IdResult" },
+        { "kind" : "IdRef",                     "name" : "Value" },
+        { "kind" : "IdRef",                     "name" : "Seed" },
+        { "kind" : "IdRef", "quantifier" : "?", "name" : "Next Seed" }
+      ],
+      "capabilities" : [ "FloatConversionsFToSINTEL" ],
+      "version" : "None"
+    },
+    {
       "opname" : "OpSubgroupBlockPrefetchINTEL",
       "class"  : "Group",
       "opcode" : 6221,
@@ -11694,6 +11848,16 @@
       "version" : "None"
     },
     {
+      "opname" : "OpPauseINTEL",
+      "class"  : "Miscellaneous",
+      "opcode" : 6267,
+      "operands" : [
+        { "kind" : "IdRef", "name" : "Clocks" }
+      ],
+      "capabilities" : [ "PauseINTEL" ],
+      "version" : "None"
+    },
+    {
       "opname" : "OpGroupIMulKHR",
       "class"  : "Group",
       "opcode" : 6401,
@@ -11803,6 +11967,18 @@
         { "kind" : "IdRef",          "name" : "X" }
       ],
       "capabilities" : [ "GroupUniformArithmeticKHR" ],
+      "version" : "None"
+    },
+    {
+      "opname" : "OpClampConvertFToSINTEL",
+      "class"  : "Conversion",
+      "opcode" : 6424,
+      "operands" : [
+        { "kind" : "IdResultType" },
+        { "kind" : "IdResult" },
+        { "kind" : "IdRef",        "name" : "Value" }
+      ],
+      "capabilities" : [ "FloatConversionsFToSINTEL" ],
       "version" : "None"
     },
     {
@@ -16509,6 +16685,13 @@
           "version" : "None"
         },
         {
+          "enumerant" : "HitInstanceLevelAMDX",
+          "value" : 5190,
+          "capabilities" : [ "RayTracingMultiLevelAccelerationStructureAMDX" ],
+          "provisional" : true,
+          "version" : "None"
+        },
+        {
           "enumerant" : "ViewportMaskNV",
           "value" : 5253,
           "capabilities" : [ "ShaderViewportMaskNV", "MeshShadingNV" ],
@@ -16906,7 +17089,8 @@
           "version" : "None"
         },
         {
-          "enumerant" : "DeviceBarrierValidINTEL",
+          "enumerant" : "DeviceBarrierExecutionValidINTEL",
+          "aliases" : ["DeviceBarrierValidINTEL"],
           "value"  : 6186,
           "capabilities" : [ "DeviceBarrierINTEL" ],
           "version" : "None"
@@ -17932,6 +18116,22 @@
           "version" : "None"
         },
         {
+          "enumerant" : "RayTracingMultiLevelAccelerationStructureAMDX",
+          "value" : 5191,
+          "capabilities" : [ "RayTracingKHR" ],
+          "extensions" : [ "SPV_AMDX_multi_level_acceleration_structure" ],
+          "provisional" : true,
+          "version" : "None"
+        },
+        {
+          "enumerant" : "RayQueryMultiLevelAccelerationStructureAMDX",
+          "value" : 5192,
+          "capabilities" : [ "RayQueryKHR" ],
+          "extensions" : [ "SPV_AMDX_multi_level_acceleration_structure" ],
+          "provisional" : true,
+          "version" : "None"
+        },
+        {
           "enumerant" : "SampleMaskOverrideCoverageNV",
           "value" : 5249,
           "capabilities" : [ "SampleRateShading" ],
@@ -18869,9 +19069,40 @@
           "version" : "None"
         },
         {
+          "enumerant" : "Float8MatrixMultiplyAccumulateINTEL",
+          "value" : 6209,
+          "extensions": [ "SPV_INTEL_subgroup_matrix_multiply_accumulate_float8" ],
+          "version" : "None"
+        },
+        {
+          "enumerant" : "Float4MatrixMultiplyAccumulateINTEL",
+          "value" : 6210,
+          "extensions": [ "SPV_INTEL_subgroup_matrix_multiply_accumulate_float4" ],
+          "version" : "None"
+        },
+        {
+          "enumerant" : "FloatConversionsFToFINTEL",
+          "value" : 6215,
+          "extensions": [ "SPV_INTEL_fp_conversions" ],
+          "version" : "None"
+        },
+        {
+          "enumerant" : "FloatConversionsFToSINTEL",
+          "value" : 6216,
+          "extensions": [ "SPV_INTEL_fp_conversions" ],
+          "version" : "None"
+        },
+        {
           "enumerant" : "SubgroupBufferPrefetchINTEL",
           "value" : 6220,
           "extensions": [ "SPV_INTEL_subgroup_buffer_prefetch" ],
+          "version" : "None"
+        },
+        {
+          "enumerant" : "BFloat16ArithmeticEXT",
+          "value" : 6226,
+          "capabilities" : [ "BFloat16TypeKHR" ],
+          "extensions" : [ "SPV_EXT_bfloat16_arithmetic" ],
           "version" : "None"
         },
         {
@@ -18929,9 +19160,44 @@
           "version": "None"
         },
         {
+          "enumerant" : "AtomicBFloat16AddINTEL",
+          "value" : 6255,
+          "capabilities" : [ "BFloat16TypeKHR" ],
+          "extensions" : [ "SPV_INTEL_16bit_atomics" ],
+          "version" : "None"
+        },
+        {
+          "enumerant" : "AtomicBFloat16MinMaxINTEL",
+          "value" : 6256,
+          "capabilities" : [ "BFloat16TypeKHR" ],
+          "extensions" : [ "SPV_INTEL_16bit_atomics" ],
+          "version" : "None"
+        },
+        {
           "enumerant" : "PredicatedIOINTEL",
           "value" : 6257,
           "extensions" : [ "SPV_INTEL_predicated_io" ],
+          "version" : "None"
+        },
+        {
+          "enumerant" : "AtomicInt16CompareExchangeINTEL",
+          "value" : 6260,
+          "capabilities" : [ "Int16" ],
+          "extensions" : [ "SPV_INTEL_16bit_atomics" ],
+          "version" : "None"
+        },
+        {
+          "enumerant" : "Int16AtomicsINTEL",
+          "value" : 6261,
+          "capabilities" : [ "AtomicInt16CompareExchangeINTEL" ],
+          "extensions" : [ "SPV_INTEL_16bit_atomics" ],
+          "version" : "None"
+        },
+        {
+          "enumerant" : "AtomicBFloat16LoadStoreINTEL",
+          "value" : 6262,
+          "capabilities" : [ "BFloat16TypeKHR" ],
+          "extensions" : [ "SPV_INTEL_16bit_atomics" ],
           "version" : "None"
         },
         {
@@ -18939,6 +19205,12 @@
           "value" : 6265,
           "extensions" : [ "SPV_INTEL_rounded_divide_sqrt" ],
           "version": "None"
+        },
+        {
+          "enumerant" : "PauseINTEL",
+          "value" : 6266,
+          "extensions" : [ "SPV_INTEL_pause" ],
+          "version" : "None"
         },
         {
           "enumerant" : "GroupUniformArithmeticKHR",
@@ -19436,6 +19708,42 @@
         {
           "enumerant" : "MatrixBPackedBFloat16INTEL",
           "value" : "0x2000",
+          "version" : "None"
+        },
+        {
+          "enumerant" : "MatrixAPackedFloat8E4M3INTEL",
+          "value" : "0x4000",
+          "capabilities" : [ "Float8MatrixMultiplyAccumulateINTEL" ],
+          "version" : "None"
+        },
+        {
+          "enumerant" : "MatrixBPackedFloat8E4M3INTEL",
+          "value" : "0x8000",
+          "capabilities" : [ "Float8MatrixMultiplyAccumulateINTEL" ],
+          "version" : "None"
+        },
+        {
+          "enumerant" : "MatrixAPackedFloat8E5M2INTEL",
+          "value" : "0x10000",
+          "capabilities" : [ "Float8MatrixMultiplyAccumulateINTEL" ],
+          "version" : "None"
+        },
+        {
+          "enumerant" : "MatrixBPackedFloat8E5M2INTEL",
+          "value" : "0x20000",
+          "capabilities" : [ "Float8MatrixMultiplyAccumulateINTEL" ],
+          "version" : "None"
+        },
+        {
+          "enumerant" : "MatrixAPackedFloat4E2M1INTEL",
+          "value" : "0x40000",
+          "capabilities" : [ "Float4MatrixMultiplyAccumulateINTEL" ],
+          "version" : "None"
+        },
+        {
+          "enumerant" : "MatrixBPackedFloat4E2M1INTEL",
+          "value" : "0x80000",
+          "capabilities" : [ "Float4MatrixMultiplyAccumulateINTEL" ],
           "version" : "None"
         }
       ]

@@ -1,13 +1,9 @@
-commit 86f980c731e62ae4eaf383d320449d71687936bf
+commit b02e1dfb1892c1738e09fe1b6e1fb00ecc4b8d64
 Author: Ben Ashbaugh <ben.ashbaugh@intel.com>
-Date:   Fri Oct 2 12:57:46 2026 -0700
+Date:   Wed Nov 25 08:44:33 2026 -0800
 
-    clean up SPV_INTEL_memory_access_aliasing (#637)
+    SPV_INTEL_subgroup_matrix_multiply_accumulate updates for fp4 and fp8 (#648)
     
-    * clean up SPV_INTEL_memory_access_aliasing
+    * SPV_INTEL_subgroup_matrix_multiply_accumulate updates for fp4 and fp8
     
-    Consider the new instructions that the extension adds Annotation
-    instructions. Also, fix the grammar so the new instructions are
-    only enabled by the capability, not also by the extension.
-    
-    * remove optional name operands to align with the latest spec
+    * add a capability for the new fp4 and fp8 type interpretations
