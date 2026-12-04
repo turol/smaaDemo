@@ -1,5 +1,5 @@
-commit 168d452a4f460d24b588fed08477a81c44ee27a1
+commit a8d28bd082bff18ffbe80996e922b012f915cf07
 Author: Jeremy Hayes <jeremy@lunarg.com>
-Date:   Thu Jul 9 15:56:52 2026 -0600
+Date:   Fri Jul 31 11:27:48 2026 -0600
 
-    Update CHANGES for 16.4.0
+    Update CHANGES for 16.5.0
