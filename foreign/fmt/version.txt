@@ -3,3 +3,6 @@ Author: Victor Zverovich <victor.zverovich@gmail.com>
 Date:   Sat Nov 7 08:39:43 2026 -0800
 
     Update version
+
+
+Applied 32-bit fix 588b3a0f8f6a8bcf2a959cae882d5b2703e86737
