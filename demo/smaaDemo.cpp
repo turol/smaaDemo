@@ -677,13 +677,13 @@ public:
 #ifndef IMGUI_DISABLE
 
 
-const char* GetClipboardText(void *user_data) {
-	return reinterpret_cast<SMAADemo *>(user_data)->GetClipboardText();
+const char* GetClipboardText(ImGuiContext * /* context */) {
+	return reinterpret_cast<SMAADemo *>(ImGui::GetIO().BackendPlatformUserData)->GetClipboardText();
 }
 
 
-void SetClipboardText(void *user_data, const char* text) {
-	return reinterpret_cast<SMAADemo *>(user_data)->SetClipboardText(text);
+void SetClipboardText(ImGuiContext * /* context */, const char* text) {
+	return reinterpret_cast<SMAADemo *>(ImGui::GetIO().BackendPlatformUserData)->SetClipboardText(text);
 }
 
 
@@ -1505,9 +1505,10 @@ void SMAADemo::initRender() {
 			}
 		}
 
-		io.SetClipboardTextFn = ::SetClipboardText;
-		io.GetClipboardTextFn = ::GetClipboardText;
-		io.ClipboardUserData  = reinterpret_cast<void *>(this);
+		ImGuiPlatformIO &platform_io = ImGui::GetPlatformIO();
+		platform_io.Platform_SetClipboardTextFn = ::SetClipboardText;
+		platform_io.Platform_GetClipboardTextFn = ::GetClipboardText;
+		platform_io.Platform_ClipboardUserData  = reinterpret_cast<void *>(this);
 		io.BackendFlags |= ImGuiBackendFlags_RendererHasTextures;
 	}
 #endif  // IMGUI_DISABLE
