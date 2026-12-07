@@ -37,6 +37,9 @@ THE SOFTWARE.
 #include <stdexcept>
 #include <vector>
 
+// Enable this occasionally to check for obsolete ImGUI functionality
+// #define IMGUI_DISABLE_OBSOLETE_FUNCTIONS 1
+
 #include <imgui.h>
 
 #include <magic_enum/magic_enum_all.hpp>
