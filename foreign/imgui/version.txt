@@ -1,5 +1,5 @@
-commit c1aaac65e896a45f81f47a4d68f9959e0f86c859
+commit 1ddd7ee13d12cf2663ca175141e38398fab39711
 Author: ocornut <omar@miracleworld.net>
-Date:   Wed Oct 14 16:46:54 2026 +0200
+Date:   Thu Nov 26 15:14:45 2026 +0100
 
-    Version 1.93.0
+    Version 1.93.1
