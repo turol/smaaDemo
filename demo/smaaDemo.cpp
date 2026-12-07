@@ -649,27 +649,45 @@ public:
 	}
 
 	void render();
+
+#ifndef IMGUI_DISABLE
+
+	const char* GetClipboardText() {
+		char *clipboard = SDL_GetClipboardText();
+		if (clipboard) {
+			size_t length = strnlen(clipboard, inputTextBufferSize - 1);
+			strncpy(clipboardText, clipboard, length);
+			clipboardText[length] = '\0';
+			SDL_free(clipboard);
+			return clipboardText;
+		} else {
+			return nullptr;
+		}
+	}
+
+	void SetClipboardText(const char* text) {
+		SDL_SetClipboardText(text);
+	}
+
+#endif  // IMGUI_DISABLE
+
 };
 
 
-const char* GetClipboardText(void* user_data) {
-	char *clipboard = SDL_GetClipboardText();
-	if (clipboard) {
-		char *text = static_cast<char*>(user_data);
-		size_t length = strnlen(clipboard, inputTextBufferSize - 1);
-		strncpy(text, clipboard, length);
-		text[length] = '\0';
-		SDL_free(clipboard);
-		return text;
-	} else {
-		return nullptr;
-	}
+#ifndef IMGUI_DISABLE
+
+
+const char* GetClipboardText(void *user_data) {
+	return reinterpret_cast<SMAADemo *>(user_data)->GetClipboardText();
 }
 
 
-void SetClipboardText(void* /* user_data */, const char* text) {
-	SDL_SetClipboardText(text);
+void SetClipboardText(void *user_data, const char* text) {
+	return reinterpret_cast<SMAADemo *>(user_data)->SetClipboardText(text);
 }
+
+
+#endif  // IMGUI_DISABLE
 
 
 SMAADemo::SMAADemo()
@@ -1487,9 +1505,9 @@ void SMAADemo::initRender() {
 			}
 		}
 
-		io.SetClipboardTextFn = SetClipboardText;
-		io.GetClipboardTextFn = GetClipboardText;
-		io.ClipboardUserData  = clipboardText;
+		io.SetClipboardTextFn = ::SetClipboardText;
+		io.GetClipboardTextFn = ::GetClipboardText;
+		io.ClipboardUserData  = reinterpret_cast<void *>(this);
 		io.BackendFlags |= ImGuiBackendFlags_RendererHasTextures;
 	}
 #endif  // IMGUI_DISABLE
