@@ -122,26 +122,6 @@ enum class ColorMode : uint8_t {
 static const unsigned int inputTextBufferSize = 1024;
 
 
-const char* GetClipboardText(void* user_data) {
-	char *clipboard = SDL_GetClipboardText();
-	if (clipboard) {
-		char *text = static_cast<char*>(user_data);
-		size_t length = strnlen(clipboard, inputTextBufferSize - 1);
-		strncpy(text, clipboard, length);
-		text[length] = '\0';
-		SDL_free(clipboard);
-		return text;
-	} else {
-		return nullptr;
-	}
-}
-
-
-void SetClipboardText(void* /* user_data */, const char* text) {
-	SDL_SetClipboardText(text);
-}
-
-
 class RandomGen {
 	pcg32 rng;
 
@@ -670,6 +650,26 @@ public:
 
 	void render();
 };
+
+
+const char* GetClipboardText(void* user_data) {
+	char *clipboard = SDL_GetClipboardText();
+	if (clipboard) {
+		char *text = static_cast<char*>(user_data);
+		size_t length = strnlen(clipboard, inputTextBufferSize - 1);
+		strncpy(text, clipboard, length);
+		text[length] = '\0';
+		SDL_free(clipboard);
+		return text;
+	} else {
+		return nullptr;
+	}
+}
+
+
+void SetClipboardText(void* /* user_data */, const char* text) {
+	SDL_SetClipboardText(text);
+}
 
 
 SMAADemo::SMAADemo()
