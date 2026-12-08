@@ -655,7 +655,7 @@ public:
 
 #ifndef IMGUI_DISABLE
 
-	const char* GetClipboardText() {
+	const char* GetClipboardText() LIFETIMEBOUND {
 		char *clipboard = SDL_GetClipboardText();
 		if (clipboard) {
 			size_t length = strnlen(clipboard, inputTextBufferSize - 1);

@@ -650,17 +650,17 @@ struct FramebufferDesc : public DescBase<FramebufferDesc> {
 	FramebufferDesc &operator=(FramebufferDesc &&) noexcept = default;
 
 
-	FramebufferDesc &renderPass(RenderPassHandle rp) {
+	FramebufferDesc &renderPass(RenderPassHandle rp) LIFETIMEBOUND {
 		renderPass_ = rp;
 		return *this;
 	}
 
-	FramebufferDesc &depthStencil(RenderTargetHandle ds) {
+	FramebufferDesc &depthStencil(RenderTargetHandle ds) LIFETIMEBOUND {
 		depthStencil_ = ds;
 		return *this;
 	}
 
-	FramebufferDesc &color(unsigned int index, RenderTargetHandle c) {
+	FramebufferDesc &color(unsigned int index, RenderTargetHandle c) LIFETIMEBOUND {
 		assert(index < MAX_COLOR_RENDERTARGETS);
 		colors_[index] = c;
 		return *this;
@@ -731,7 +731,7 @@ class ComputePipelineDesc : public PipelineDescBase<ComputePipelineDesc> {
 
 public:
 
-	ComputePipelineDesc &computeShader(const std::string &name, const std::string &entryPoint = "") {
+	ComputePipelineDesc &computeShader(const std::string &name, const std::string &entryPoint = "") LIFETIMEBOUND {
 		assert(!name.empty());
 		if (shaderLanguage_ == ShaderLanguage::GLSL) {
 			// entry point only supported in HLSL
@@ -854,7 +854,7 @@ class GraphicsPipelineDesc : public PipelineDescBase<GraphicsPipelineDesc> {
 
 public:
 
-	GraphicsPipelineDesc &vertexShader(const std::string &name, const std::string &entryPoint = "") {
+	GraphicsPipelineDesc &vertexShader(const std::string &name, const std::string &entryPoint = "") LIFETIMEBOUND {
 		assert(!name.empty());
 		if (shaderLanguage_ == ShaderLanguage::GLSL) {
 			// entry point only supported in HLSL
@@ -865,7 +865,7 @@ public:
 		return *this;
 	}
 
-	GraphicsPipelineDesc &fragmentShader(const std::string &name, const std::string &entryPoint = "") {
+	GraphicsPipelineDesc &fragmentShader(const std::string &name, const std::string &entryPoint = "") LIFETIMEBOUND {
 		assert(!name.empty());
 		if (shaderLanguage_ == ShaderLanguage::GLSL) {
 			// entry point only supported in HLSL
@@ -876,12 +876,12 @@ public:
 		return *this;
 	}
 
-	GraphicsPipelineDesc &renderPass(RenderPassHandle h) {
+	GraphicsPipelineDesc &renderPass(RenderPassHandle h) LIFETIMEBOUND {
 		renderPass_ = h;
 		return *this;
 	}
 
-	GraphicsPipelineDesc &vertexAttrib(uint32_t attrib, uint8_t bufBinding, uint8_t count, VtxFormat format, uint8_t offset) {
+	GraphicsPipelineDesc &vertexAttrib(uint32_t attrib, uint8_t bufBinding, uint8_t count, VtxFormat format, uint8_t offset) LIFETIMEBOUND {
 		assert(attrib < MAX_VERTEX_ATTRIBS);
 
 		vertexAttribs[attrib].bufBinding = bufBinding;
@@ -894,51 +894,51 @@ public:
 		return *this;
 	}
 
-	GraphicsPipelineDesc &vertexBufferStride(uint8_t buf, uint32_t stride) {
+	GraphicsPipelineDesc &vertexBufferStride(uint8_t buf, uint32_t stride) LIFETIMEBOUND {
 		assert(buf < MAX_VERTEX_BUFFERS);
 		vertexBuffers[buf].stride = stride;
 
 		return *this;
 	}
 
-	GraphicsPipelineDesc &blending(bool b) {
+	GraphicsPipelineDesc &blending(bool b) LIFETIMEBOUND {
 		blending_ = b;
 		return *this;
 	}
 
-	GraphicsPipelineDesc &sourceBlend(BlendFunc b) {
+	GraphicsPipelineDesc &sourceBlend(BlendFunc b) LIFETIMEBOUND {
 		assert(blending_);
 		sourceBlend_ = b;
 		return *this;
 	}
 
-	GraphicsPipelineDesc &destinationBlend(BlendFunc b) {
+	GraphicsPipelineDesc &destinationBlend(BlendFunc b) LIFETIMEBOUND {
 		assert(blending_);
 		destinationBlend_ = b;
 		return *this;
 	}
 
-	GraphicsPipelineDesc &depthWrite(bool d) {
+	GraphicsPipelineDesc &depthWrite(bool d) LIFETIMEBOUND {
 		depthWrite_ = d;
 		return *this;
 	}
 
-	GraphicsPipelineDesc &depthTest(bool d) {
+	GraphicsPipelineDesc &depthTest(bool d) LIFETIMEBOUND {
 		depthTest_ = d;
 		return *this;
 	}
 
-	GraphicsPipelineDesc &cullFaces(bool c) {
+	GraphicsPipelineDesc &cullFaces(bool c) LIFETIMEBOUND {
 		cullFaces_ = c;
 		return *this;
 	}
 
-	GraphicsPipelineDesc &scissorTest(bool s) {
+	GraphicsPipelineDesc &scissorTest(bool s) LIFETIMEBOUND {
 		scissorTest_ = s;
 		return *this;
 	}
 
-	GraphicsPipelineDesc &numSamples(unsigned int n) {
+	GraphicsPipelineDesc &numSamples(unsigned int n) LIFETIMEBOUND {
 		assert(n != 0);
 		assert(isPow2(n));
 		numSamples_ = n;
@@ -978,7 +978,7 @@ struct RenderPassDesc : public DescBase<RenderPassDesc> {
 	RenderPassDesc(RenderPassDesc &&) noexcept            = default;
 	RenderPassDesc &operator=(RenderPassDesc &&) noexcept = default;
 
-	RenderPassDesc &depthStencil(Format ds, PassBegin pb, Layout finalLayout, TextureUsageSet nextUsage, float clearValue = 1.0f) {
+	RenderPassDesc &depthStencil(Format ds, PassBegin pb, Layout finalLayout, TextureUsageSet nextUsage, float clearValue = 1.0f) LIFETIMEBOUND {
 		assert(isDepthFormat(ds));
 		depthStencil_.format      = ds;
 		depthStencil_.passBegin   = pb;
@@ -990,7 +990,7 @@ struct RenderPassDesc : public DescBase<RenderPassDesc> {
 		return *this;
 	}
 
-	RenderPassDesc &color(unsigned int index, Format c, PassBegin pb, Layout initial, TextureUsageSet nextUsage, Layout final, glm::vec4 clear = glm::vec4(0.0f, 0.0f, 0.0f, 0.0f)) {
+	RenderPassDesc &color(unsigned int index, Format c, PassBegin pb, Layout initial, TextureUsageSet nextUsage, Layout final, glm::vec4 clear = glm::vec4(0.0f, 0.0f, 0.0f, 0.0f)) LIFETIMEBOUND {
 		assert(index < MAX_COLOR_RENDERTARGETS);
 		colorRTs_[index].format         = c;
 		colorRTs_[index].passBegin      = pb;
@@ -1003,7 +1003,7 @@ struct RenderPassDesc : public DescBase<RenderPassDesc> {
 		return *this;
 	}
 
-	RenderPassDesc &numSamples(unsigned int n) {
+	RenderPassDesc &numSamples(unsigned int n) LIFETIMEBOUND {
 		numSamples_ = n;
 		return *this;
 	}
@@ -1034,7 +1034,7 @@ private:
 	};
 
 
-	const RTInfo &color(unsigned int index) const {
+	const RTInfo &color(unsigned int index) const LIFETIMEBOUND {
 		assert(index < MAX_COLOR_RENDERTARGETS);
 		return colorRTs_[index];
 	}
@@ -1063,35 +1063,35 @@ struct RenderTargetDesc : public DescBase<RenderTargetDesc> {
 	RenderTargetDesc &operator=(RenderTargetDesc &&) noexcept = default;
 
 
-	RenderTargetDesc &width(unsigned int w) {
+	RenderTargetDesc &width(unsigned int w) LIFETIMEBOUND {
 		assert(w < MAX_TEXTURE_SIZE);
 		width_ = w;
 		return *this;
 	}
 
-	RenderTargetDesc &height(unsigned int h) {
+	RenderTargetDesc &height(unsigned int h) LIFETIMEBOUND {
 		assert(h < MAX_TEXTURE_SIZE);
 		height_ = h;
 		return *this;
 	}
 
-	RenderTargetDesc &numSamples(unsigned int s) {
+	RenderTargetDesc &numSamples(unsigned int s) LIFETIMEBOUND {
 		assert(s > 0);
 		numSamples_ = s;
 		return *this;
 	}
 
-	RenderTargetDesc &format(Format f) {
+	RenderTargetDesc &format(Format f) LIFETIMEBOUND {
 		format_ = f;
 		return *this;
 	}
 
-	RenderTargetDesc &additionalViewFormat(Format f) {
+	RenderTargetDesc &additionalViewFormat(Format f) LIFETIMEBOUND {
 		additionalViewFormat_ = f;
 		return *this;
 	}
 
-	RenderTargetDesc &usage(const TextureUsageSet &u) {
+	RenderTargetDesc &usage(const TextureUsageSet &u) LIFETIMEBOUND {
 		assert(u.any());
 		assert(!u.test(TextureUsage::RenderTarget));  // set implicitly
 
@@ -1111,7 +1111,7 @@ struct RenderTargetDesc : public DescBase<RenderTargetDesc> {
 		return *this;
 	}
 
-	const TextureUsageSet &usage() const {
+	const TextureUsageSet &usage() const LIFETIMEBOUND {
 		return usage_;
 	}
 
@@ -1149,12 +1149,12 @@ struct SamplerDesc : public DescBase<SamplerDesc> {
 
 	~SamplerDesc() {}
 
-	SamplerDesc &minFilter(FilterMode m) {
+	SamplerDesc &minFilter(FilterMode m) LIFETIMEBOUND {
 		min = m;
 		return *this;
 	}
 
-	SamplerDesc &magFilter(FilterMode m) {
+	SamplerDesc &magFilter(FilterMode m) LIFETIMEBOUND {
 		mag = m;
 		return *this;
 	}
@@ -1197,24 +1197,24 @@ struct TextureDesc : public DescBase<TextureDesc> {
 	TextureDesc &operator=(TextureDesc &&) noexcept = default;
 
 
-	TextureDesc &width(unsigned int w) {
+	TextureDesc &width(unsigned int w) LIFETIMEBOUND {
 		assert(w < MAX_TEXTURE_SIZE);
 		width_ = w;
 		return *this;
 	}
 
-	TextureDesc &height(unsigned int h) {
+	TextureDesc &height(unsigned int h) LIFETIMEBOUND {
 		assert(h < MAX_TEXTURE_SIZE);
 		height_ = h;
 		return *this;
 	}
 
-	TextureDesc &format(Format f) {
+	TextureDesc &format(Format f) LIFETIMEBOUND {
 		format_ = f;
 		return *this;
 	}
 
-	TextureDesc &mipLevelData(unsigned int level, const void *data, unsigned int size) {
+	TextureDesc &mipLevelData(unsigned int level, const void *data, unsigned int size) LIFETIMEBOUND {
 		assert(level < numMips_);
 		mipData_[level].data = data;
 		mipData_[level].size = size;
@@ -1222,7 +1222,7 @@ struct TextureDesc : public DescBase<TextureDesc> {
 	}
 
 
-	TextureDesc &usage(const TextureUsageSet &u) {
+	TextureDesc &usage(const TextureUsageSet &u) LIFETIMEBOUND {
 		assert(u.any());
 		assert(!u.test(TextureUsage::RenderTarget));   // rendertargets are not created with this
 		assert(!u.test(TextureUsage::ResolveSource));  // only valid on multisampled RTs
@@ -1315,7 +1315,7 @@ struct RendererImpl;
 class Renderer {
 	RendererImpl *impl;
 
-	explicit Renderer(RendererImpl *impl_)
+	explicit Renderer(LIFETIMEBOUND RendererImpl *impl_)
 	: impl(impl_)
 	{
 		assert(impl != nullptr);
@@ -1452,7 +1452,7 @@ class ScopedDebugGroup {
 
 public:
 
-	ScopedDebugGroup(Renderer &renderer_, const std::string &name)
+	ScopedDebugGroup(LIFETIMEBOUND Renderer &renderer_, const std::string &name)
 	: renderer(renderer_)
 	, handle(renderer.beginDebugGroup(name))
 	{

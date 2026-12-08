@@ -123,7 +123,7 @@ public:
 	}
 
 
-	T &get(HandleType handle) {
+	T &get(HandleType handle) LIFETIMEBOUND {
 		assert(handle.handle != 0);
 
 		auto it = resources.find(handle.handle);
@@ -307,7 +307,7 @@ struct RendererBase {
 			delete data;
 		}
 
-		explicit Includer(RendererBase *renderer_)
+		explicit Includer(LIFETIMEBOUND RendererBase *renderer_)
 		: renderer(renderer_)
 		{
 		}

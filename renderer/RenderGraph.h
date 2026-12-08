@@ -68,12 +68,12 @@ public:
 		PassDesc &operator=(const PassDesc &)     = default;
 		PassDesc &operator=(PassDesc &&) noexcept = default;
 
-		PassDesc &depthStencil(RT ds, PassBegin) {
+		PassDesc &depthStencil(RT ds, PassBegin) LIFETIMEBOUND {
 			depthStencil_ = ds;
 			return *this;
 		}
 
-		PassDesc &color(unsigned int index, RT id, PassBegin pb, glm::vec4 clear = glm::vec4(0.0f, 0.0f, 0.0f, 0.0f)) {
+		PassDesc &color(unsigned int index, RT id, PassBegin pb, glm::vec4 clear = glm::vec4(0.0f, 0.0f, 0.0f, 0.0f)) LIFETIMEBOUND {
 			assert(index < MAX_COLOR_RENDERTARGETS);
 			assert(id != Default<RT>::value);
 			colorRTs_[index].id             = id;
@@ -84,23 +84,23 @@ public:
 			return *this;
 		}
 
-		PassDesc &clearDepth(float v) {
+		PassDesc &clearDepth(float v) LIFETIMEBOUND {
 			clearDepthAttachment  = true;
 			depthClearValue       = v;
 			return *this;
 		}
 
-		PassDesc &name(const std::string &str) {
+		PassDesc &name(const std::string &str) LIFETIMEBOUND {
 			name_ = str;
 			return *this;
 		}
 
-		PassDesc &numSamples(unsigned int n) {
+		PassDesc &numSamples(unsigned int n) LIFETIMEBOUND {
 			numSamples_ = n;
 			return *this;
 		}
 
-		PassDesc &inputRendertarget(RT id) {
+		PassDesc &inputRendertarget(RT id) LIFETIMEBOUND {
 			auto success DEBUG_ASSERTED = inputRendertargets.emplace(id);
 			assert(success.second);
 			return *this;
@@ -135,12 +135,12 @@ public:
 		ComputePassDesc &operator=(const ComputePassDesc &)     = default;
 		ComputePassDesc &operator=(ComputePassDesc &&) noexcept = default;
 
-		ComputePassDesc &name(const std::string &str) {
+		ComputePassDesc &name(const std::string &str) LIFETIMEBOUND {
 			name_ = str;
 			return *this;
 		}
 
-		ComputePassDesc &storageImageWrite(RT id) {
+		ComputePassDesc &storageImageWrite(RT id) LIFETIMEBOUND {
 			assert(sampledImages.find(id)  == sampledImages.end());
 			assert(writeImages.find(id) == writeImages.end());
 
@@ -149,7 +149,7 @@ public:
 			return *this;
 		}
 
-		ComputePassDesc &sampledRendertarget(RT id) {
+		ComputePassDesc &sampledRendertarget(RT id) LIFETIMEBOUND {
 			assert(sampledImages.find(id)  == sampledImages.end());
 			assert(writeImages.find(id) == writeImages.end());
 
@@ -262,7 +262,7 @@ private:
 			FE fe;
 			FI fi;
 
-			explicit FuncVisitor(FE &&fe_, FI &&fi_)
+			explicit FuncVisitor(FE &&fe_, LIFETIMEBOUND FI &&fi_)
 			: fe(std::forward<FE>(fe_))
 			, fi(std::forward<FI>(fi_))
 			{
@@ -486,7 +486,7 @@ private:
 		RenderGraph              &rg;
 
 
-		SpecificLayoutVisitor(HashMap<RT, RTPassData> &rtPassData_, RenderGraph &rg_)
+		SpecificLayoutVisitor(LIFETIMEBOUND HashMap<RT, RTPassData> &rtPassData_, LIFETIMEBOUND RenderGraph &rg_)
 		: rtPassData(rtPassData_)
 		, rg(rg_)
 		{
@@ -648,7 +648,7 @@ private:
 		RenderGraph              &rg;
 
 
-		GeneralLayoutVisitor(HashMap<RT, RTPassData> &rtPassData_, RenderGraph &rg_)
+		GeneralLayoutVisitor(LIFETIMEBOUND HashMap<RT, RTPassData> &rtPassData_, LIFETIMEBOUND RenderGraph &rg_)
 		: rtPassData(rtPassData_)
 		, rg(rg_)
 		{
@@ -1167,7 +1167,7 @@ public:
 				RenderGraph &rg;
 
 
-				DebugVisitor(RenderGraph &rg_)
+				DebugVisitor(LIFETIMEBOUND RenderGraph &rg_)
 				: rg(rg_)
 				{
 				}
@@ -1361,7 +1361,7 @@ public:
 			RenderGraph &rg;
 
 
-			OpVisitor(Renderer &r_, RenderGraph &rg_)
+			OpVisitor(LIFETIMEBOUND Renderer &r_, LIFETIMEBOUND RenderGraph &rg_)
 			: r(r_)
 			, rg(rg_)
 			{
