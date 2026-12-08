@@ -4506,7 +4506,10 @@ void SMAADemo::renderGUI(RenderPasses rp, DemoRenderGraph::PassResources & /* r 
 	auto drawData = ImGui::GetDrawData();
 	assert(drawData->Valid);
 
+#ifndef IMGUI_DISABLE_OBSOLETE_FUNCTIONS
+	// cmdListsCount is obsolote and will be removed, remove this assert when it is
 	assert(drawData->CmdLists.Size == drawData->CmdListsCount);
+#endif  // IMGUI_DISABLE_OBSOLETE_FUNCTIONS
 	if (drawData->CmdLists.Size > 0) {
 		assert(!drawData->CmdLists.empty());
 		assert(drawData->TotalVtxCount >  0);
@@ -4614,7 +4617,7 @@ void SMAADemo::renderGUI(RenderPasses rp, DemoRenderGraph::PassResources & /* r 
 
 		int vertexOffset = 0;
 		int indexOffset  = 0;
-		for (int n = 0; n < drawData->CmdListsCount; n++) {
+		for (int n = 0; n < drawData->CmdLists.Size; n++) {
 			const ImDrawList* cmd_list = drawData->CmdLists[n];
 			assert(vertexOffset <= std::numeric_limits<ImDrawIdx>::max() - cmd_list->VtxBuffer.Size);
 			memcpy(&guiVertices[vertexOffset], cmd_list->VtxBuffer.Data, cmd_list->VtxBuffer.Size * sizeof(ImDrawVert));
@@ -4634,7 +4637,7 @@ void SMAADemo::renderGUI(RenderPasses rp, DemoRenderGraph::PassResources & /* r 
 		indexOffset  = 0;
 		vertexOffset = 0;
 		unsigned int currentTex = 0;
-		for (int n = 0; n < drawData->CmdListsCount; n++) {
+		for (int n = 0; n < drawData->CmdLists.Size; n++) {
 			const ImDrawList* cmd_list = drawData->CmdLists[n];
 
 			renderer.bindIndexBuffer(idxBuf, (sizeof(ImDrawIdx) == sizeof(uint16_t)) ? IndexFormat::b16 : IndexFormat::b32);
