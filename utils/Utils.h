@@ -39,6 +39,17 @@ THE SOFTWARE.
 #include <hedley/hedley.h>
 
 
+#ifdef __clang__
+
+#define LIFETIMEBOUND [[clang::lifetimebound]]
+
+#else // __clang__
+
+#define LIFETIMEBOUND
+
+#endif // __clang__
+
+
 #ifdef _MSC_VER
 
 #define fileno _fileno
