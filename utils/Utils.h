@@ -197,7 +197,7 @@ void forEachSetBit(uint32_t v_, F &&f) {
 	uint32_t value = v_;
 
 	while (value != 0) {
-		int bit = __builtin_ctz(value);
+		uint32_t bit = static_cast<uint32_t>(__builtin_ctz(value));
 		uint32_t mask = 1U << bit;
 
 		assert((value & mask) != 0);
