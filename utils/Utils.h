@@ -47,37 +47,26 @@ THE SOFTWARE.
 
 #define strncasecmp strnicmp
 
+#define __PRETTY_FUNCTION__  __FUNCTION__
+
 #else   // _MSC_VER
 
 #define UNUSED        __attribute__((unused))
 
 
-#ifdef NDEBUG
-
-#define DEBUG_ASSERTED __attribute__((unused))
-
-#else  // NDEBUG
-
-#define DEBUG_ASSERTED
-
-#endif  // NDEBUG
-
-
 #endif  // _MSC_VER
 
 
-#ifdef _MSC_VER
-#define __PRETTY_FUNCTION__  __FUNCTION__
-#endif
-
-
 #ifdef NDEBUG
 
+#define DEBUG_ASSERTED UNUSED
 #define LOG_TODO(str)
 
 
 #else  // NDEBUG
 
+
+#define DEBUG_ASSERTED
 
 #define LOG_TODO(str)                                                                                           \
 	{                                                                                                           \
