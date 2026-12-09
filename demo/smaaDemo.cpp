@@ -627,7 +627,7 @@ class SMAADemo {
 
 public:
 
-	SMAADemo();
+	SMAADemo(int argc, char *argv[]);
 
 	~SMAADemo();
 
@@ -697,7 +697,7 @@ void SetClipboardText(ImGuiContext * /* context */, const char* text) {
 #endif  // IMGUI_DISABLE
 
 
-SMAADemo::SMAADemo()
+SMAADemo::SMAADemo(int argc, char *argv[])
 {
 	rendererDesc.swapchain.width  = 1280;
 	rendererDesc.swapchain.height = 720;
@@ -715,6 +715,15 @@ SMAADemo::SMAADemo()
 	smaaEdgeMethod  = SMAAEdgeMethod::Color;
 	smaaPredication = false;
 	smaaParameters  = defaultSMAAParameters[smaaQuality];
+
+	try {
+		parseCommandLine(argc, argv);
+	} catch (std::exception &e) {
+		LOG_ERROR("{}", e.what());
+		exit(1);
+	}
+
+	logInit(logFilePath());
 
 	uint64_t freq = SDL_GetPerformanceFrequency();
 	tickBase      = SDL_GetPerformanceCounter();
@@ -4684,16 +4693,7 @@ void SMAADemo::renderGUI(RenderPasses rp, DemoRenderGraph::PassResources & /* r 
 
 int main(int argc, char *argv[]) {
 	try {
-		auto demo = std::make_unique<SMAADemo>();
-
-		try {
-			demo->parseCommandLine(argc, argv);
-		} catch (std::exception &e) {
-			LOG_ERROR("{}", e.what());
-			exit(1);
-		}
-
-		logInit(demo->logFilePath());
+		auto demo = std::make_unique<SMAADemo>(argc, argv);
 
 		demo->initRender();
 		demo->createShapes();
