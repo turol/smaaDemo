@@ -416,6 +416,7 @@ class SMAADemo {
 
 	// command line things
 	std::vector<std::string>                          imageFiles;
+	std::string                                       logfile;
 
 	bool                                              recreateSwapchain       = false;
 	bool                                              rebuildRG               = true;
@@ -647,6 +648,10 @@ public:
 		return autoMode;
 	}
 
+	const std::string &logFilePath() const {
+		return logfile;
+	}
+
 	bool shouldKeepGoing() const {
 		return keepGoing;
 	}
@@ -863,6 +868,7 @@ void SMAADemo::parseCommandLine(int argc, char *argv[]) {
 		TCLAP::ValueArg<std::string>           shaderLanguageSwitch("l", "shader-language",   "shader language",          false, "GLSL",                        "GLSL/HLSL",             cmd);
 		TCLAP::ValueArg<std::string>           pipelineTypeSwitch("p",   "pipeline-type",     "Pipeline type",            false, magic_enum::enum_name(pipelineType).data(), "Graphics/Compute",      cmd);
 		TCLAP::ValueArg<std::string>           deviceSwitch("",          "device",            "Set Vulkan device filter", false, "",                            "device name",           cmd);
+		TCLAP::ValueArg<std::string>           logfileSwitch("",         "logfile",           "Log file location",        false, "",                            "path",                  cmd);
 
 		TCLAP::SwitchArg                       temporalAASwitch("t",     "temporal",          "Temporal AA", cmd, false);
 
@@ -1031,6 +1037,7 @@ void SMAADemo::parseCommandLine(int argc, char *argv[]) {
 		temporalAA = temporalAASwitch.getValue();
 
 		imageFiles    = imagesArg.getValue();
+		logfile       = logfileSwitch.getValue();
 
 	} catch (TCLAP::ArgException &e) {
 		THROW_ERROR("parseCommandLine exception: {} for arg {}", e.error(), e.argId())
@@ -4690,8 +4697,6 @@ void SMAADemo::renderGUI(RenderPasses rp, DemoRenderGraph::PassResources & /* r 
 
 int main(int argc, char *argv[]) {
 	try {
-		logInit();
-
 		auto demo = std::make_unique<SMAADemo>();
 
 		try {
@@ -4700,6 +4705,8 @@ int main(int argc, char *argv[]) {
 			LOG_ERROR("{}", e.what());
 			exit(1);
 		}
+
+		logInit(demo->logFilePath());
 
 		demo->initRender();
 		demo->createShapes();

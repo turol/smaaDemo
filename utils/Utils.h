@@ -96,7 +96,7 @@ THE SOFTWARE.
 #define LOG_ERROR(msg, ...)  logWriteErrorFmt(FMT_COMPILE(msg), ##__VA_ARGS__)
 
 
-void logInit();
+void logInit(std::string logfile = "");
 void logWrite(std::string_view message);
 void logWriteError(std::string_view message);
 

@@ -41,17 +41,19 @@ struct FILEDeleter {
 
 static FILE *logFile;
 
-void logInit() {
+void logInit(std::string logFileName) {
 	assert(!logFile);
 
 #ifndef __EMSCRIPTEN__
-	char *logFilePath = SDL_GetPrefPath("", "SMAADemo");
-	if (logFilePath == nullptr) {
-		THROW_ERROR("SDL_GetPrefPath failed")
+	if (logFileName.empty()) {
+		char *logFilePath = SDL_GetPrefPath("", "SMAADemo");
+		if (logFilePath == nullptr) {
+			THROW_ERROR("SDL_GetPrefPath failed")
+		}
+		logFileName = logFilePath;
+		SDL_free(logFilePath);
+		logFileName += "logfile.txt";
 	}
-	std::string logFileName(logFilePath);
-	SDL_free(logFilePath);
-	logFileName += "logfile.txt";
 	fmt::print("Logging to {}\n", logFileName);
 	logFile = fopen(logFileName.c_str(), "wb");
 #endif  // __EMSCRIPTEN__
