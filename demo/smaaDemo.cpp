@@ -738,77 +738,6 @@ SMAADemo::SMAADemo()
 }
 
 
-SMAADemo::~SMAADemo() {
-	LOG("{} frames rendered", numRenderedFrames);
-
-#ifndef IMGUI_DISABLE
-	if (imGuiContext) {
-		for (ImTextureData *tex : ImGui::GetPlatformIO().Textures) {
-			assert(!tex->BackendUserData);
-
-			if (tex->TexID) {
-				tex->TexID  = 0;
-			}
-			tex->SetStatus(ImTextureStatus_Destroyed);
-		}
-
-		for (TextureHandle &tex : imguiTextures) {
-			if (tex) {
-				renderer.deleteTexture(std::move(tex));
-			}
-		}
-		imguiTextures.clear();
-
-		ImGui::DestroyContext(imGuiContext);
-		imGuiContext = nullptr;
-	}
-
-	gameControllers.clear();
-
-#endif  // IMGUI_DISABLE
-
-	if (temporalRTs[0]) {
-		assert(temporalRTs[1]);
-		renderer.deleteRenderTarget(std::move(temporalRTs[0]));
-		renderer.deleteRenderTarget(std::move(temporalRTs[1]));
-	}
-
-	if (renderer) {
-		if (shapeVertexBuffer) {
-			assert(shapeIndexBuffer);
-			renderer.deleteBuffer(std::move(shapeIndexBuffer));
-			renderer.deleteBuffer(std::move(shapeVertexBuffer));
-		} else {
-			assert(!shapeIndexBuffer);
-		}
-
-		renderGraph.reset(renderer);
-		renderGraph.clearCaches(renderer);
-
-		if (shapeVertexBuffer) {
-			assert(shapeIndexBuffer);
-			renderer.deleteBuffer(std::move(shapeVertexBuffer));
-			renderer.deleteBuffer(std::move(shapeIndexBuffer));
-
-		} else {
-			assert(!shapeIndexBuffer);
-		}
-
-		if (linearSampler) {
-			assert(nearestSampler);
-			renderer.deleteSampler(std::move(linearSampler));
-			renderer.deleteSampler(std::move(nearestSampler));
-		}
-
-		if (areaTex) {
-			assert(searchTex);
-			renderer.deleteTexture(std::move(areaTex));
-			renderer.deleteTexture(std::move(searchTex));
-		}
-	}
-}
-
-
 void SMAADemo::parseCommandLine(int argc, char *argv[]) {
 	try {
 		TCLAP::CmdLine cmd("SMAA demo", ' ', "1.0");
@@ -1032,6 +961,77 @@ void SMAADemo::parseCommandLine(int argc, char *argv[]) {
 		throw;
 	} catch (...) {
 		THROW_ERROR("parseCommandLine: unknown exception")
+	}
+}
+
+
+SMAADemo::~SMAADemo() {
+	LOG("{} frames rendered", numRenderedFrames);
+
+#ifndef IMGUI_DISABLE
+	if (imGuiContext) {
+		for (ImTextureData *tex : ImGui::GetPlatformIO().Textures) {
+			assert(!tex->BackendUserData);
+
+			if (tex->TexID) {
+				tex->TexID  = 0;
+			}
+			tex->SetStatus(ImTextureStatus_Destroyed);
+		}
+
+		for (TextureHandle &tex : imguiTextures) {
+			if (tex) {
+				renderer.deleteTexture(std::move(tex));
+			}
+		}
+		imguiTextures.clear();
+
+		ImGui::DestroyContext(imGuiContext);
+		imGuiContext = nullptr;
+	}
+
+	gameControllers.clear();
+
+#endif  // IMGUI_DISABLE
+
+	if (temporalRTs[0]) {
+		assert(temporalRTs[1]);
+		renderer.deleteRenderTarget(std::move(temporalRTs[0]));
+		renderer.deleteRenderTarget(std::move(temporalRTs[1]));
+	}
+
+	if (renderer) {
+		if (shapeVertexBuffer) {
+			assert(shapeIndexBuffer);
+			renderer.deleteBuffer(std::move(shapeIndexBuffer));
+			renderer.deleteBuffer(std::move(shapeVertexBuffer));
+		} else {
+			assert(!shapeIndexBuffer);
+		}
+
+		renderGraph.reset(renderer);
+		renderGraph.clearCaches(renderer);
+
+		if (shapeVertexBuffer) {
+			assert(shapeIndexBuffer);
+			renderer.deleteBuffer(std::move(shapeVertexBuffer));
+			renderer.deleteBuffer(std::move(shapeIndexBuffer));
+
+		} else {
+			assert(!shapeIndexBuffer);
+		}
+
+		if (linearSampler) {
+			assert(nearestSampler);
+			renderer.deleteSampler(std::move(linearSampler));
+			renderer.deleteSampler(std::move(nearestSampler));
+		}
+
+		if (areaTex) {
+			assert(searchTex);
+			renderer.deleteTexture(std::move(areaTex));
+			renderer.deleteTexture(std::move(searchTex));
+		}
 	}
 }
 
