@@ -241,7 +241,7 @@ export TOPDIR
 
 compile_commands.json: $(ALLSRC)
 	@echo '[' > $@
-	@$(TOPDIR)/compile_commands.sh $(filter %.cpp,$(filter %.cc,$(ALLSRC))) >> $@
+	@$(TOPDIR)/compile_commands.sh $(filter-out foreign/%,$(ALLSRC)) >> $@
 	@echo ']' >> $@
 
 
