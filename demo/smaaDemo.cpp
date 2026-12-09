@@ -458,7 +458,6 @@ class SMAADemo {
 	// timing things
 	bool                                              fpsLimitActive          = true;
 	uint32_t                                          fpsLimit                = 0;
-	uint64_t                                          sleepFudge              = 0;
 	uint64_t                                          tickBase                = 0;
 	uint64_t                                          lastTime                = 0;
 	uint64_t                                          freqMult                = 0;
@@ -729,18 +728,6 @@ SMAADemo::SMAADemo()
 	LOG("freqDiv: {}", freqDiv);
 
 	lastTime = getNanoseconds();
-
-	// measure minimum sleep length and use it as fudge factor
-	sleepFudge = 1000ULL * 1000ULL;
-	for (unsigned int i = 0; i < 8; i++) {
-		std::this_thread::sleep_for(std::chrono::nanoseconds(1));
-		uint64_t ticks = getNanoseconds();
-		uint64_t diff  = ticks - lastTime;
-		sleepFudge     = std::min(sleepFudge, diff);
-		lastTime       = ticks;
-	}
-
-	LOG("sleep fudge (nanoseconds): {}", sleepFudge);
 
 #ifndef IMGUI_DISABLE
 	memset(imageFileName, 0, inputTextBufferSize);
@@ -3180,9 +3167,9 @@ void SMAADemo::mainLoopIteration() {
 
 	if (fpsLimitActive) {
 		uint64_t nsLimit = 1000000000ULL / fpsLimit;
-		while (elapsed + sleepFudge < nsLimit) {
+		while (elapsed < nsLimit) {
 			// limit reached, throttle
-			uint64_t nsWait = nsLimit - (elapsed + sleepFudge);
+			uint64_t nsWait = nsLimit - elapsed;
 			std::this_thread::sleep_for(std::chrono::nanoseconds(nsWait));
 			ticks   = getNanoseconds();
 			elapsed = ticks - lastTime;
