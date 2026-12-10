@@ -41,10 +41,23 @@ struct FILEDeleter {
 
 static FILE *logFile;
 
+
+#ifdef __EMSCRIPTEN__
+
+
+void logInit(std::string /* logFileName */) {
+	assert(!logFile);
+
+	// no log file on emscripten
+}
+
+
+#else  // __EMSCRIPTEN__
+
+
 void logInit(std::string logFileName) {
 	assert(!logFile);
 
-#ifndef __EMSCRIPTEN__
 	if (logFileName.empty()) {
 		char *logFilePath = SDL_GetPrefPath("", "SMAADemo");
 		if (logFilePath == nullptr) {
@@ -56,8 +69,10 @@ void logInit(std::string logFileName) {
 	}
 	fmt::print("Logging to {}\n", logFileName);
 	logFile = fopen(logFileName.c_str(), "wb");
-#endif  // __EMSCRIPTEN__
 }
+
+
+#endif  // __EMSCRIPTEN__
 
 
 void logWrite(std::string_view message) {
