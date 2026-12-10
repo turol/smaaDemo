@@ -1489,17 +1489,17 @@ void SMAADemo::initRender() {
 		}
 
 		// enable controller events unconditionally, so hotplugged controllers work
-			int oldState = SDL_GameControllerEventState(SDL_QUERY);
-			LOG("SDL gamecontroller event state is {}", oldState);
-			if (oldState != SDL_ENABLE) {
-				LOG("Enabling SDL game controller events");
-				int newState = SDL_GameControllerEventState(SDL_ENABLE);
-				if (newState == SDL_ENABLE) {
-					LOG(" succeeded");
-				} else {
-					LOG(" failed");
-				}
+		int oldState = SDL_GameControllerEventState(SDL_QUERY);
+		LOG("SDL gamecontroller event state is {}", oldState);
+		if (oldState != SDL_ENABLE) {
+			LOG("Enabling SDL game controller events");
+			int newState = SDL_GameControllerEventState(SDL_ENABLE);
+			if (newState == SDL_ENABLE) {
+				LOG(" succeeded");
+			} else {
+				LOG(" failed");
 			}
+		}
 	} else {
 		LOG("SDL_NumJoysticks() failed: {}", SDL_GetError());
 	}
