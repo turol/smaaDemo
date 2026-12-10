@@ -251,8 +251,27 @@ struct FrameBase {
 	FrameBase(const FrameBase &)                = delete;
 	FrameBase &operator=(const FrameBase &)     = delete;
 
-	FrameBase(FrameBase &&) noexcept            = default;
-	FrameBase &operator=(FrameBase &&) noexcept = default;
+	FrameBase(FrameBase &&other) noexcept {
+		lastFrameNum       = other.lastFrameNum;
+		other.lastFrameNum = 0;
+
+		doneCallbacks = std::move(other.doneCallbacks);
+	}
+
+	FrameBase &operator=(FrameBase &&other) {
+		if (this == &other) {
+			return *this;
+		}
+
+		assert(lastFrameNum == 0);
+		lastFrameNum       = other.lastFrameNum;
+		other.lastFrameNum = 0;
+
+		assert(doneCallbacks.empty());
+		doneCallbacks = std::move(other.doneCallbacks);
+
+		return *this;
+	}
 
 	~FrameBase() {
 		assert(doneCallbacks.empty());
