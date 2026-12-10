@@ -1489,12 +1489,10 @@ void SMAADemo::initRender() {
 		ImGuiIO& io = ImGui::GetIO();
 		io.IniFilename                 = nullptr;
 
-		if ((io.ConfigFlags & ImGuiConfigFlags_NavEnableGamepad) != 0) {
 			if (!gameControllers.empty()) {
 				io.BackendFlags |= ImGuiBackendFlags_HasGamepad;
 				io.ConfigFlags  |= ImGuiConfigFlags_NavEnableGamepad;
 			}
-		}
 
 		ImGuiPlatformIO &platform_io = ImGui::GetPlatformIO();
 		platform_io.Platform_SetClipboardTextFn = ::SetClipboardText;
@@ -2895,7 +2893,7 @@ void SMAADemo::processInput() {
 				if (event.caxis.value > stickDeadZone) {
 					io.AddKeyAnalogEvent(ImGuiKey_GamepadLStickLeft,  false, 0.0f);
 					io.AddKeyAnalogEvent(ImGuiKey_GamepadLStickRight, true , NORMALIZED_AXIS(stickDeadZone, 32767));
-				} else if ((event.caxis.value < stickDeadZone)) {
+				} else if ((event.caxis.value < -stickDeadZone)) {
 					io.AddKeyAnalogEvent(ImGuiKey_GamepadLStickLeft,  true , NORMALIZED_AXIS(-stickDeadZone, -32768));
 					io.AddKeyAnalogEvent(ImGuiKey_GamepadLStickRight, false, 0.0f);
 				} else {
@@ -2908,7 +2906,7 @@ void SMAADemo::processInput() {
 				if (event.caxis.value > stickDeadZone) {
 					io.AddKeyAnalogEvent(ImGuiKey_GamepadLStickUp,   false, 0.0f);
 					io.AddKeyAnalogEvent(ImGuiKey_GamepadLStickDown, true , NORMALIZED_AXIS(stickDeadZone, 32767));
-				} else if ((event.caxis.value < stickDeadZone)) {
+				} else if ((event.caxis.value < -stickDeadZone)) {
 					io.AddKeyAnalogEvent(ImGuiKey_GamepadLStickUp,   true , NORMALIZED_AXIS(-stickDeadZone, -32768));
 					io.AddKeyAnalogEvent(ImGuiKey_GamepadLStickDown, false, 0.0f);
 				} else {
@@ -2921,7 +2919,7 @@ void SMAADemo::processInput() {
 				if (event.caxis.value > stickDeadZone) {
 					io.AddKeyAnalogEvent(ImGuiKey_GamepadRStickLeft,  false, 0.0f);
 					io.AddKeyAnalogEvent(ImGuiKey_GamepadRStickRight, true , NORMALIZED_AXIS(stickDeadZone, 32767));
-				} else if ((event.caxis.value < stickDeadZone)) {
+				} else if ((event.caxis.value < -stickDeadZone)) {
 					io.AddKeyAnalogEvent(ImGuiKey_GamepadRStickLeft,  true , NORMALIZED_AXIS(-stickDeadZone, -32768));
 					io.AddKeyAnalogEvent(ImGuiKey_GamepadRStickRight, false, 0.0f);
 				} else {
@@ -2934,7 +2932,7 @@ void SMAADemo::processInput() {
 				if (event.caxis.value > stickDeadZone) {
 					io.AddKeyAnalogEvent(ImGuiKey_GamepadRStickUp,   false, 0.0f);
 					io.AddKeyAnalogEvent(ImGuiKey_GamepadRStickDown, true , NORMALIZED_AXIS(stickDeadZone, 32767));
-				} else if ((event.caxis.value < stickDeadZone)) {
+				} else if ((event.caxis.value < -stickDeadZone)) {
 					io.AddKeyAnalogEvent(ImGuiKey_GamepadRStickUp,   true , NORMALIZED_AXIS(-stickDeadZone, -32768));
 					io.AddKeyAnalogEvent(ImGuiKey_GamepadRStickDown, false, 0.0f);
 				} else {
@@ -2944,11 +2942,11 @@ void SMAADemo::processInput() {
 				break;
 
 			case SDL_CONTROLLER_AXIS_TRIGGERLEFT:
-				io.AddKeyAnalogEvent(ImGuiKey_GamepadL2, event.caxis.value > triggerDeadZone, NORMALIZED_AXIS(triggerDeadZone, 32767));
+				io.AddKeyAnalogEvent(ImGuiKey_GamepadL2, event.caxis.value > triggerDeadZone, std::max(0.0f, NORMALIZED_AXIS(triggerDeadZone, 32767)));
 				break;
 
 			case SDL_CONTROLLER_AXIS_TRIGGERRIGHT:
-				io.AddKeyAnalogEvent(ImGuiKey_GamepadR2, event.caxis.value > triggerDeadZone, NORMALIZED_AXIS(triggerDeadZone, 32767));
+				io.AddKeyAnalogEvent(ImGuiKey_GamepadR2, event.caxis.value > triggerDeadZone, std::max(0.0f, NORMALIZED_AXIS(triggerDeadZone, 32767)));
 				break;
 			}
 
