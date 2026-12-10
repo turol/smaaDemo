@@ -242,6 +242,8 @@ struct ShaderCacheData {
 
 struct FrameBase {
 	uint32_t                  lastFrameNum = 0;
+	std::vector<std::function<void(void)>>  doneCallbacks;
+
 
 	FrameBase() {
 	}
@@ -252,7 +254,9 @@ struct FrameBase {
 	FrameBase(FrameBase &&) noexcept            = default;
 	FrameBase &operator=(FrameBase &&) noexcept = default;
 
-	~FrameBase() {}
+	~FrameBase() {
+		assert(doneCallbacks.empty());
+	}
 };
 
 
