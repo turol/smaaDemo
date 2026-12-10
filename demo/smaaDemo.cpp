@@ -1021,15 +1021,6 @@ SMAADemo::~SMAADemo() {
 		renderGraph.reset(renderer);
 		renderGraph.clearCaches(renderer);
 
-		if (shapeVertexBuffer) {
-			assert(shapeIndexBuffer);
-			renderer.deleteBuffer(std::move(shapeVertexBuffer));
-			renderer.deleteBuffer(std::move(shapeIndexBuffer));
-
-		} else {
-			assert(!shapeIndexBuffer);
-		}
-
 		if (linearSampler) {
 			assert(nearestSampler);
 			renderer.deleteSampler(std::move(linearSampler));
