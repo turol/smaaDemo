@@ -1017,6 +1017,10 @@ struct Frame : public FrameBase {
 
 	Frame &operator=(Frame &&other) noexcept
 	{
+		if (this == &other) {
+			return *this;
+		}
+
 		assert(!fence);
 		fence                = other.fence;
 		other.fence          = vk::Fence();

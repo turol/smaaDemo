@@ -445,6 +445,10 @@ struct Frame : public FrameBase {
 	}
 
 	Frame &operator=(Frame &&other) noexcept {
+		if (this == &other) {
+			return *this;
+		}
+
 		assert(ephemeralBuffers.empty());
 		ephemeralBuffers = std::move(other.ephemeralBuffers);
 		assert(other.ephemeralBuffers.empty());

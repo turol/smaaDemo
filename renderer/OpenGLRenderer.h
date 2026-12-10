@@ -700,6 +700,10 @@ struct Frame : public FrameBase {
 	}
 
 	Frame &operator=(Frame &&other) noexcept {
+		if (this == &other) {
+			return *this;
+		}
+
 		assert(!outstanding);
 		outstanding            = other.outstanding;
 		other.outstanding      = false;
