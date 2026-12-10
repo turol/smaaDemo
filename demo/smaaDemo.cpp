@@ -622,6 +622,14 @@ class SMAADemo {
 		return activeScene == 0;
 	}
 
+#ifndef IMGUI_DISABLE
+
+	// opens the gamecontroller at the given device index,
+	// logging its name and mapping string, returns null on failure
+	GameController openGameController(int deviceIndex);
+
+#endif  // IMGUI_DISABLE
+
 
 public:
 
@@ -1333,6 +1341,32 @@ static const std::array<Format, numDepths> depths
   = { Format::Depth24X8, Format::Depth24S8, Format::Depth32Float, Format::Depth16, Format::Depth16S8 };
 
 
+#ifndef IMGUI_DISABLE
+
+GameController SMAADemo::openGameController(int deviceIndex) {
+	GameController gc(SDL_GameControllerOpen(deviceIndex));
+	if (!gc) {
+		LOG("Failed to open gamecontroller {}: {}", deviceIndex, SDL_GetError());
+		return nullptr;
+	}
+
+	const char *name = SDL_GameControllerName(gc.get());
+	LOG("Controller name: \"{}\"", (name != nullptr) ? name : "<no name>");
+
+	char *mapping = SDL_GameControllerMapping(gc.get());
+	if (mapping) {
+		LOG(" mapping string: \"{}\"", mapping);
+		SDL_free(mapping);
+	} else {
+		LOG(" no mapping");
+	}
+
+	return gc;
+}
+
+#endif  // IMGUI_DISABLE
+
+
 void SMAADemo::initRender() {
 	renderer   = Renderer::createRenderer(rendererDesc);
 	renderSize = renderer.getDrawableSize();
@@ -1446,27 +1480,16 @@ void SMAADemo::initRender() {
 				continue;
 			}
 
-			GameController gc(SDL_GameControllerOpen(i));
+			GameController gc = openGameController(i);
 			if (!gc) {
-				LOG("Failed to open gamecontroller {}: {}", i, SDL_GetError());
 				continue;
-			}
-
-			const char *name = SDL_GameControllerName(gc.get());
-			LOG(" name: \"{}\"", (name != nullptr) ? name : "<no name>");
-
-			char *mapping = SDL_GameControllerMapping(gc.get());
-			if (mapping) {
-				LOG(" mapping string: \"{}\"", mapping);
-				SDL_free(mapping);
-			} else {
-				LOG(" no mapping");
 			}
 
 			gameControllers.emplace_back(std::move(gc));
 		}
 
-		if (!gameControllers.empty()) {
+		// enable controller events unconditionally, so hotplugged controllers work
+		{
 			int oldState = SDL_GameControllerEventState(SDL_QUERY);
 			LOG("SDL gamecontroller event state is {}", oldState);
 			if (oldState != SDL_ENABLE) {
@@ -2951,6 +2974,81 @@ void SMAADemo::processInput() {
 			}
 
 #undef NORMALIZED_AXIS
+		} break;
+
+		case SDL_CONTROLLERDEVICEADDED: {
+			if (!SDL_IsGameController(event.cdevice.which)) {
+				break;
+			}
+
+			GameController gc = openGameController(static_cast<int>(event.cdevice.which));
+			if (!gc) {
+				break;
+			}
+
+			gameControllers.emplace_back(std::move(gc));
+			LOG("Game controller connected, {} now open", gameControllers.size());
+
+			io.BackendFlags |= ImGuiBackendFlags_HasGamepad;
+			io.ConfigFlags  |= ImGuiConfigFlags_NavEnableGamepad;
+			logFlush();
+		} break;
+
+		case SDL_CONTROLLERDEVICEREMOVED: {
+			// event.cdevice.which is the joystick instance id for removal events
+			for (auto it = gameControllers.begin(); it != gameControllers.end(); ++it) {
+				SDL_JoystickID iid = SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(it->get()));
+				if (iid == event.cdevice.which) {
+					LOG("Game controller removed (instance id {})", static_cast<int>(iid));
+					gameControllers.erase(it);
+					break;
+				}
+			}
+
+			if (gameControllers.empty()) {
+				io.BackendFlags &= ~ImGuiBackendFlags_HasGamepad;
+
+				// release any gamepad keys imgui may still see as held
+				for (ImGuiKey key : ImGuiGamepadButtons) {
+					if (key != ImGuiKey_None) {
+						io.AddKeyEvent(key, false);
+					}
+				}
+
+				static const ImGuiKey analogKeys[] = {
+					  ImGuiKey_GamepadLStickLeft,  ImGuiKey_GamepadLStickRight
+					, ImGuiKey_GamepadLStickUp,    ImGuiKey_GamepadLStickDown
+					, ImGuiKey_GamepadRStickLeft,  ImGuiKey_GamepadRStickRight
+					, ImGuiKey_GamepadRStickUp,    ImGuiKey_GamepadRStickDown
+					, ImGuiKey_GamepadL2,          ImGuiKey_GamepadR2
+				};
+				for (ImGuiKey key : analogKeys) {
+					io.AddKeyAnalogEvent(key, false, 0.0f);
+				}
+
+				logFlush();
+			}
+		} break;
+
+		case SDL_CONTROLLERDEVICEREMAPPED: {
+			// mapping changed: re-log it for the affected controller
+			bool found = false;			
+			for (const GameController &gc : gameControllers) {
+				if (SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(gc.get())) == event.cdevice.which) {
+					found = true;
+					char *mapping = SDL_GameControllerMapping(gc.get());
+					if (mapping) {
+						LOG("Controller mapping changed for controller {}: \"{}\"", event.cdevice.which, mapping);
+						SDL_free(mapping);
+					} else {
+						LOG("Controller mapping changed for controller {} but new mapping does not exist", event.cdevice.which);
+					}
+				}
+			}
+			
+			if (!found) {
+				LOG_ERROR("Received game controller device remapped event for controller {} which we don't know", event.cdevice.which);
+			}
 		} break;
 
 		case SDL_TEXTINPUT:
