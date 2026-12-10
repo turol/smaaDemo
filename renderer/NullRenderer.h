@@ -449,6 +449,8 @@ struct Frame : public FrameBase {
 			return *this;
 		}
 
+		FrameBase::operator=(std::move(other));
+
 		assert(ephemeralBuffers.empty());
 		ephemeralBuffers = std::move(other.ephemeralBuffers);
 		assert(other.ephemeralBuffers.empty());

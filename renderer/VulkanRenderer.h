@@ -1021,6 +1021,8 @@ struct Frame : public FrameBase {
 			return *this;
 		}
 
+		FrameBase::operator=(std::move(other));
+
 		assert(!fence);
 		fence                = other.fence;
 		other.fence          = vk::Fence();

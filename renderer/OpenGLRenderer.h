@@ -704,6 +704,8 @@ struct Frame : public FrameBase {
 			return *this;
 		}
 
+		FrameBase::operator=(std::move(other));
+
 		assert(!outstanding);
 		outstanding            = other.outstanding;
 		other.outstanding      = false;
