@@ -1489,10 +1489,10 @@ void SMAADemo::initRender() {
 		ImGuiIO& io = ImGui::GetIO();
 		io.IniFilename                 = nullptr;
 
-			if (!gameControllers.empty()) {
-				io.BackendFlags |= ImGuiBackendFlags_HasGamepad;
-				io.ConfigFlags  |= ImGuiConfigFlags_NavEnableGamepad;
-			}
+		if (!gameControllers.empty()) {
+			io.BackendFlags |= ImGuiBackendFlags_HasGamepad;
+			io.ConfigFlags  |= ImGuiConfigFlags_NavEnableGamepad;
+		}
 
 		ImGuiPlatformIO &platform_io = ImGui::GetPlatformIO();
 		platform_io.Platform_SetClipboardTextFn = ::SetClipboardText;
