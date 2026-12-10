@@ -62,6 +62,7 @@ CFLAGS+=-isystem$(TOPDIR)/foreign
 CFLAGS+=-isystem$(TOPDIR)/foreign/fmt/include
 CFLAGS+=-isystem$(TOPDIR)/foreign/glm
 CFLAGS+=-isystem$(TOPDIR)/foreign/imgui
+CFLAGS+=-isystem$(TOPDIR)/foreign/imgui/misc/cpp
 CFLAGS+=-isystem$(TOPDIR)/foreign/magic_enum/include
 CFLAGS+=-isystem$(TOPDIR)/foreign/nlohmann_json/include
 CFLAGS+=-isystem$(TOPDIR)/foreign/par

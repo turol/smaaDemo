@@ -41,6 +41,7 @@ THE SOFTWARE.
 // #define IMGUI_DISABLE_OBSOLETE_FUNCTIONS 1
 
 #include <imgui.h>
+#include <imgui_stdlib.h>
 
 #include <magic_enum/magic_enum_all.hpp>
 

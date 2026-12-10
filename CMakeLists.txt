@@ -68,6 +68,7 @@ set(SOURCE
 		foreign/imgui/imgui_draw.cpp
 		foreign/imgui/imgui_tables.cpp
 		foreign/imgui/imgui_widgets.cpp
+		foreign/imgui/misc/cpp/imgui_stdlib.cpp
 		foreign/xxHash/xxhash.c
 	)
 
@@ -87,6 +88,7 @@ target_include_directories(smaaDemo PRIVATE
 		foreign/glm
 		foreign/glslang
 		foreign/imgui
+		foreign/imgui/misc/cpp
 		foreign/magic_enum/include
 		foreign/par
 		foreign/pcg-cpp/include

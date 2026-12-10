@@ -4,6 +4,7 @@ d              := $(dir)
 
 
 SUBDIRS:= \
+	misc \
 	# empty line
 
 DIRS:=$(addprefix $(d)/,$(SUBDIRS))
@@ -20,7 +21,7 @@ FILES:= \
 	# empty line
 
 
-SRC_imgui:=$(addprefix $(d)/,$(FILES))
+SRC_imgui:=$(addprefix $(d)/,$(FILES)) $(foreach directory, $(DIRS), $(SRC_$(directory)) )
 
 
 d  := $(dirstack_$(sp))
