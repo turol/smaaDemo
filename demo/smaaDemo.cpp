@@ -123,9 +123,6 @@ enum class ColorMode : uint8_t {
 };
 
 
-static const unsigned int inputTextBufferSize = 1024;
-
-
 class RandomGen {
 	pcg32 rng;
 
@@ -532,8 +529,8 @@ class SMAADemo {
 	std::vector<TextureHandle>                        imguiTextures;
 	ImGuiContext                                      *imGuiContext           = nullptr;
 	bool                                              textInputActive         = false;
-	char                                              imageFileName[inputTextBufferSize];
-	char                                              clipboardText[inputTextBufferSize];
+	std::string                                       imageFileName;
+	std::string                                       clipboardText;
 
 	std::vector<ImDrawVert>                           guiVertices;
 	std::vector<ImDrawIdx>                            guiIndices;
@@ -663,11 +660,9 @@ public:
 	const char* GetClipboardText() LIFETIMEBOUND {
 		char *clipboard = SDL_GetClipboardText();
 		if (clipboard) {
-			size_t length = strnlen(clipboard, inputTextBufferSize - 1);
-			strncpy(clipboardText, clipboard, length);
-			clipboardText[length] = '\0';
+			clipboardText = clipboard;
 			SDL_free(clipboard);
-			return clipboardText;
+			return clipboardText.c_str();
 		} else {
 			return nullptr;
 		}
@@ -740,8 +735,6 @@ SMAADemo::SMAADemo(int argc, char *argv[])
 	lastTime = getNanoseconds();
 
 #ifndef IMGUI_DISABLE
-	memset(imageFileName, 0, inputTextBufferSize);
-	memset(clipboardText, 0, inputTextBufferSize);
 
     LOG_TODO("implementations for ImGuiPlatformIO DrawCallback_ResetRenderState DrawCallback_SetSamplerLinear DrawCallback_SetSamplerNearest")
 #endif  // IMGUI_DISABLE
@@ -4327,7 +4320,7 @@ void SMAADemo::updateGUI(uint64_t elapsed) {
 					activeScene = s;
 				}
 
-				ImGui::InputText("Load image", imageFileName, inputTextBufferSize);
+				ImGui::InputText("Load image", &imageFileName);
 			}
 
 			{
@@ -4336,15 +4329,13 @@ void SMAADemo::updateGUI(uint64_t elapsed) {
 				if (ImGui::Button("Paste")) {
 					char *clipboard = SDL_GetClipboardText();
 					if (clipboard) {
-						size_t length = strnlen(clipboard, inputTextBufferSize - 1);
-						strncpy(imageFileName, clipboard, length);
-						imageFileName[length] = '\0';
+						imageFileName = clipboard;
 						SDL_free(clipboard);
 					}
 				}
 				ImGui::NextColumn();
 				if (ImGui::Button("Load")) {
-					loadImage(imageFileName);
+					loadImage(imageFileName.c_str());
 				}
 
 				ImGui::Columns(1);
