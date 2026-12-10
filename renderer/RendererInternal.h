@@ -241,7 +241,7 @@ struct ShaderCacheData {
 
 
 struct FrameBase {
-	uint32_t                  lastFrameNum = 0;
+	uint32_t                                lastFrameNum = 0;
 	std::vector<std::function<void(void)>>  doneCallbacks;
 
 
