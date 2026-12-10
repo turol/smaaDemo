@@ -670,7 +670,6 @@ using Descriptor = std::variant<BufferHandle, CSampler, SamplerHandle, TextureHa
 
 struct Frame : public FrameBase {
 	bool                      outstanding       = false;
-	unsigned int              usedRingBufPtr    = 0;
 	std::vector<BufferHandle> ephemeralBuffers;
 	GLsync                    fence             = nullptr;
 
@@ -689,13 +688,11 @@ struct Frame : public FrameBase {
 	Frame(Frame &&other) noexcept
 	: FrameBase(std::move(other))
 	, outstanding(other.outstanding)
-	, usedRingBufPtr(other.usedRingBufPtr)
 	, ephemeralBuffers(std::move(other.ephemeralBuffers))
 	, fence(other.fence)
 	{
 		other.outstanding     = false;
 		other.fence           = nullptr;
-		other.usedRingBufPtr  = 0;
 		assert(other.ephemeralBuffers.empty());
 	}
 
@@ -711,9 +708,6 @@ struct Frame : public FrameBase {
 		other.outstanding      = false;
 
 		lastFrameNum           = other.lastFrameNum;
-
-		usedRingBufPtr         = other.usedRingBufPtr;
-		other.usedRingBufPtr   = 0;
 
 		assert(!fence);
 		fence                  = other.fence;

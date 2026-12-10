@@ -418,7 +418,6 @@ struct VertexShader {
 
 struct Frame : public FrameBase {
 	bool                       outstanding     = false;
-	unsigned int               usedRingBufPtr  = 0;
 	std::vector<BufferHandle>  ephemeralBuffers;
 
 
@@ -436,12 +435,10 @@ struct Frame : public FrameBase {
 	Frame(Frame &&other) noexcept
 	: FrameBase(std::move(other))
 	, outstanding(other.outstanding)
-	, usedRingBufPtr(other.usedRingBufPtr)
 	, ephemeralBuffers(std::move(other.ephemeralBuffers))
 	{
 		other.outstanding     = false;
 		other.lastFrameNum    = 0;
-		other.usedRingBufPtr  = 0;
 	}
 
 	Frame &operator=(Frame &&other) noexcept {
@@ -460,9 +457,6 @@ struct Frame : public FrameBase {
 
 		lastFrameNum          = other.lastFrameNum;
 		other.lastFrameNum    = 0;
-
-		usedRingBufPtr        = other.usedRingBufPtr;
-		other.usedRingBufPtr  = 0;
 
 		return *this;
 	}

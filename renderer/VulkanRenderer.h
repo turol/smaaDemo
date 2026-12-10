@@ -953,7 +953,6 @@ struct Frame : public FrameBase {
 	};
 
 	Status                        status             = Status::Ready;
-	unsigned int                  usedRingBufPtr     = 0;
 	std::vector<BufferHandle>     ephemeralBuffers;
 	vk::Fence                     fence;
 	vk::DescriptorPool            dsPool;
@@ -989,7 +988,6 @@ struct Frame : public FrameBase {
 	Frame(Frame &&other) noexcept
 	: FrameBase(std::move(other))
 	, status(other.status)
-	, usedRingBufPtr(other.usedRingBufPtr)
 	, ephemeralBuffers(std::move(other.ephemeralBuffers))
 	, fence(other.fence)
 	, dsPool(other.dsPool)
@@ -1010,7 +1008,6 @@ struct Frame : public FrameBase {
 		other.renderDoneSem    = vk::Semaphore();
 		other.status           = Status::Ready;
 		other.lastFrameNum     = 0;
-		other.usedRingBufPtr   = 0;
 		assert(other.deleteResources.empty());
 		assert(other.uploads.empty());
 	}
@@ -1060,9 +1057,6 @@ struct Frame : public FrameBase {
 
 		lastFrameNum         = other.lastFrameNum;
 		other.lastFrameNum   = 0;
-
-		usedRingBufPtr       = other.usedRingBufPtr;
-		other.usedRingBufPtr = 0;
 
 		assert(deleteResources.empty());
 		deleteResources = std::move(other.deleteResources);

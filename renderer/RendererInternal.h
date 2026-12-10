@@ -242,6 +242,7 @@ struct ShaderCacheData {
 
 struct FrameBase {
 	uint32_t                                lastFrameNum = 0;
+	unsigned int                            usedRingBufPtr  = 0;
 	std::vector<std::function<void(void)>>  doneCallbacks;
 
 
@@ -255,6 +256,9 @@ struct FrameBase {
 		lastFrameNum       = other.lastFrameNum;
 		other.lastFrameNum = 0;
 
+		usedRingBufPtr       = other.usedRingBufPtr;
+		other.usedRingBufPtr = 0;
+
 		doneCallbacks = std::move(other.doneCallbacks);
 	}
 
@@ -266,6 +270,10 @@ struct FrameBase {
 		assert(lastFrameNum == 0);
 		lastFrameNum       = other.lastFrameNum;
 		other.lastFrameNum = 0;
+
+		assert(usedRingBufPtr == 0);
+		usedRingBufPtr       = other.usedRingBufPtr;
+		other.usedRingBufPtr = 0;
 
 		assert(doneCallbacks.empty());
 		doneCallbacks = std::move(other.doneCallbacks);
