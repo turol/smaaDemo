@@ -2634,6 +2634,12 @@ void RendererImpl::waitForFrame(unsigned int frameIdx) {
 		buffers.remove(std::move(handle));
 	}
 	frame.ephemeralBuffers.clear();
+
+	for (auto &cb : frame.doneCallbacks) {
+		cb();
+	}
+	frame.doneCallbacks.clear();
+
 	frame.outstanding = false;
 	lastSyncedFrame = std::max(lastSyncedFrame, frame.lastFrameNum);
 	lastSyncedRingBufPtr = std::max(lastSyncedRingBufPtr, frame.usedRingBufPtr);

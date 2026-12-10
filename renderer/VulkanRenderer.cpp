@@ -3167,6 +3167,11 @@ void RendererImpl::waitForFrame(unsigned int frameIdx) {
 	}
 	}
 
+	for (auto &cb : frame.doneCallbacks) {
+		cb();
+	}
+	frame.doneCallbacks.clear();
+
 	frame.status = Frame::Status::Done;
 }
 
