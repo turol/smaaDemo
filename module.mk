@@ -248,8 +248,11 @@ compile_commands.json: $(ALLSRC)
 JOBS?=1
 
 
+CPPCHECK_INC:=$(patsubst -I%,%,$(filter -I%,$(CFLAGS))) $(patsubst -isystem%,%,$(filter -isystem%,$(CFLAGS)))
+CPPCHECK_DEF:= -D__x86_64 -DRENDERER_OPENGL -DGLEW_STATIC -U__CYGWIN__ -U__MINGW32__ -UANDROID -U__ANDROID__ -U_MSC_VER -U_WIN32 -U_WIN64 -UGLEW_MX -U__BORLANDC__ -U__APPLE__ -U__APPLE_CC__ -UTARGET_OS_IPHONE -UGLM_FORCE_AVX -UGLM_FORCE_AVX2 -UGLM_FORCE_COMPILER_UNKNOWN -UGLM_FORCE_CXX98 -UGLM_FORCE_CXX03 -UGLM_FORCE_CXX11 -UGLM_FORCE_CXX14 -UGLM_EXTERNAL_TEMPLATE -UGLM_FORCE_EXPLICIT_CTOR -UGLM_FORCE_INLINE 
+
 cppcheck:
-	cppcheck -j $(JOBS) $(foreach directory,$(INCLUDEDIRS),-I $(directory)) -i $(TOPDIR)/foreign --enable=all -D__x86_64 -DRENDERER_OPENGL -DGLEW_STATIC -U__CYGWIN__ -U__MINGW32__ -UANDROID -U__ANDROID__ -U_MSC_VER -U_WIN32 -U_WIN64 -UGLEW_MX -U__BORLANDC__ -U__APPLE__ -U__APPLE_CC__ -UTARGET_OS_IPHONE -UGLM_FORCE_AVX -UGLM_FORCE_AVX2 -UGLM_FORCE_COMPILER_UNKNOWN -UGLM_FORCE_CXX98 -UGLM_FORCE_CXX03 -UGLM_FORCE_CXX11 -UGLM_FORCE_CXX14 -UGLM_EXTERNAL_TEMPLATE -UGLM_FORCE_EXPLICIT_CTOR -UGLM_FORCE_INLINE $(TOPDIR) 2> cppcheck.log
+	cppcheck --library=posix --enable=all --disable=missingInclude,unusedFunction --check-level=exhaustive $(foreach directory,$(CPPCHECK_INC),-I $(directory)) $(CPPCHECK_DEF) --suppress="*:$(TOPDIR)/foreign/*" $(foreach f,$(filter-out foreign/%,$(ALLSRC)),$(TOPDIR)/$(f)) 2> cppcheck.log
 
 
 -include $(foreach FILE,$(ALLSRC),$(patsubst %.c,%.d,$(patsubst %.cpp,%.d,$(patsubst %.cc,%.d,$(FILE)))))
