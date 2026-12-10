@@ -645,7 +645,7 @@ public:
 		return autoMode;
 	}
 
-	const std::string &logFilePath() const {
+	const std::string &logFilePath() const LIFETIMEBOUND{
 		return logfile;
 	}
 
