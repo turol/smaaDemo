@@ -1347,7 +1347,7 @@ GameController SMAADemo::openGameController(int deviceIndex) {
 	GameController gc(SDL_GameControllerOpen(deviceIndex));
 	if (!gc) {
 		LOG("Failed to open gamecontroller {}: {}", deviceIndex, SDL_GetError());
-		return nullptr;
+		return gc;
 	}
 
 	const char *name = SDL_GameControllerName(gc.get());
