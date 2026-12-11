@@ -1185,7 +1185,7 @@ struct RendererImpl : public RendererBase {
 		RendererImpl *r;
 
 
-		ResourceDeleter(RendererImpl *r_)
+		explicit ResourceDeleter(RendererImpl *r_)
 		: r(r_)
 		{
 		}

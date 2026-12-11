@@ -1167,7 +1167,7 @@ public:
 				RenderGraph &rg;
 
 
-				DebugVisitor(LIFETIMEBOUND RenderGraph &rg_)
+				explicit DebugVisitor(LIFETIMEBOUND RenderGraph &rg_)
 				: rg(rg_)
 				{
 				}
