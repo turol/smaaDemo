@@ -31,6 +31,7 @@ LDLIBS_spirv-tools:=
 CXX:=g++
 CC:=gcc
 PYTHON:=/usr/bin/python
+CLANG_TIDY:=clang-tidy
 
 WIN32:=n
 

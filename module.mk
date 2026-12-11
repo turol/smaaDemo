@@ -1,4 +1,4 @@
-.PHONY: default all bindirs clean cppcheck distclean
+.PHONY: default all bindirs clean cppcheck distclean tidy
 
 
 .SUFFIXES:
@@ -254,6 +254,10 @@ CPPCHECK_DEF:= -D__x86_64 -DRENDERER_OPENGL -DGLEW_STATIC -U__CYGWIN__ -U__MINGW
 
 cppcheck:
 	cppcheck --library=posix --enable=all --disable=missingInclude,unusedFunction --check-level=exhaustive $(foreach directory,$(CPPCHECK_INC),-I $(directory)) $(CPPCHECK_DEF) --suppress="*:$(TOPDIR)/foreign/*" $(foreach f,$(filter-out foreign/%,$(ALLSRC)),$(TOPDIR)/$(f)) 2> cppcheck.log
+
+
+tidy: compile_commands.json
+	$(CLANG_TIDY) -p . $(foreach f,$(filter-out foreign/%,$(ALLSRC)),$(TOPDIR)/$(f)) > tidy.log
 
 
 -include $(foreach FILE,$(ALLSRC),$(patsubst %.c,%.d,$(patsubst %.cpp,%.d,$(patsubst %.cc,%.d,$(FILE)))))

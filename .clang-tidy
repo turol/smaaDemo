@@ -1,0 +1,2 @@
+# Check set used by `make tidy` (see module.mk).
+Checks: 'clang-analyzer-*,bugprone-*,performance-*'
