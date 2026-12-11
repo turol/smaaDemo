@@ -160,7 +160,7 @@ RenderTargetHandle Renderer::createRenderTarget(const RenderTargetDesc &desc) {
 
 	RenderTarget rendertarget;
 	rendertarget.desc = desc;
-	return impl->rendertargets.add(std::move(rendertarget));
+	return impl->renderTargets.add(std::move(rendertarget));
 }
 
 
@@ -261,7 +261,7 @@ void Renderer::deleteRenderPass(RenderPassHandle &&handle) {
 
 
 void Renderer::deleteRenderTarget(RenderTargetHandle &&handle) {
-	impl->rendertargets.remove(std::move(handle));
+	impl->renderTargets.remove(std::move(handle));
 }
 
 

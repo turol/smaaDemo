@@ -475,7 +475,7 @@ struct RendererImpl : public RendererBase {
 	ResourceContainer<Framebuffer>                          framebuffers;
 	ResourceContainer<GraphicsPipeline>                     graphicsPipelines;
 	ResourceContainer<RenderPass>                           renderpasses;
-	ResourceContainer<RenderTarget>                         rendertargets;
+	ResourceContainer<RenderTarget>                         renderTargets;
 	ResourceContainer<Sampler>                              samplers;
 	ResourceContainer<Texture>                              textures;
 	ResourceContainer<VertexShader, uint32_t, true>         vertexShaders;
