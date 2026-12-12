@@ -637,7 +637,7 @@ public:
 
 	~SMAADemo();
 
-	void parseCommandLine(int argc, char *argv[]);
+	void parseCommandLine(int argc, char *const *argv);
 
 	void initRender();
 
@@ -749,7 +749,7 @@ SMAADemo::SMAADemo(int argc, char *argv[])
 }
 
 
-void SMAADemo::parseCommandLine(int argc, char *argv[]) {
+void SMAADemo::parseCommandLine(int argc, char *const *argv) {
 	try {
 		TCLAP::CmdLine cmd("SMAA demo", ' ', "1.0");
 

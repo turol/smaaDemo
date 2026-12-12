@@ -1911,7 +1911,7 @@ FramebufferHandle Renderer::createFramebuffer(const FramebufferDesc &desc) {
 	assert(desc.renderPass_);
 
 #ifndef NDEBUG
-	auto &renderPass = impl->renderPasses.get(desc.renderPass_);
+	const auto &renderPass = impl->renderPasses.get(desc.renderPass_);
 #endif  // NDEBUG
 
 	Framebuffer fb;
@@ -2473,7 +2473,7 @@ void RendererImpl::recreateSwapchain() {
 
 void RendererImpl::waitForDeviceIdle() {
 	for (unsigned int i = 0; i < frames.size(); i++) {
-		auto &f = frames.at(i);
+		const auto &f = frames.at(i);
 		if (f.outstanding) {
 			// try to wait
 			waitForFrame(i);
@@ -2495,7 +2495,7 @@ void Renderer::beginFrame() {
 
 	impl->currentFrameIdx        = impl->frameNum % impl->frames.size();
 	assert(impl->currentFrameIdx < impl->frames.size());
-	auto &frame                  = impl->frames.at(impl->currentFrameIdx);
+	const auto &frame            = impl->frames.at(impl->currentFrameIdx);
 
 	// frames are a ringbuffer
 	// if the frame we want to reuse is still pending on the GPU, wait for it

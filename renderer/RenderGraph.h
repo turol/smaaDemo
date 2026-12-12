@@ -1512,7 +1512,7 @@ public:
 
 				try {
 					assert(!rp.renderFunctions.empty());
-					for (auto &f : rp.renderFunctions) {
+					for (const auto &f : rp.renderFunctions) {
 						f(rp.id, res);
 					}
 				} catch (std::exception &e) {
