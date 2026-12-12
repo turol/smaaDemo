@@ -2622,8 +2622,7 @@ void SMAADemo::processInput() {
 	ImGuiIO& io = ImGui::GetIO();
 #endif  // IMGUI_DISABLE
 
-	SDL_Event event;
-	memset(&event, 0, sizeof(SDL_Event));
+	SDL_Event event{};
 	while (SDL_PollEvent(&event)) {
 		int sceneIncrement = 1;
 		switch (event.type) {
