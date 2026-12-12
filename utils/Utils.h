@@ -149,9 +149,8 @@ static inline uint32_t nextPow2(unsigned int v) {
 
 
 static inline uint64_t gcd(uint64_t a, uint64_t b) {
-	uint64_t c;
 	while (a != 0) {
-		c = a;
+		uint64_t c = a;
 		a = b % a;
 		b = c;
 	}
