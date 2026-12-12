@@ -548,7 +548,7 @@ class SMAADemo {
 	void rebuildRenderGraph();
 
 	template <typename F, typename PipelineHandle>
-	PipelineHandle getCachedPipeline(PipelineHandle &cachedPipeline, F &&createFunc) {
+	static PipelineHandle getCachedPipeline(PipelineHandle &cachedPipeline, F &&createFunc) {
 		if (cachedPipeline) {
 			return cachedPipeline;
 		}
@@ -676,7 +676,7 @@ public:
 		}
 	}
 
-	void SetClipboardText(const char* text) {
+	static void SetClipboardText(const char* text) {
 		SDL_SetClipboardText(text);
 	}
 
