@@ -482,7 +482,7 @@ class SMAADemo {
 	std::vector<Image>                                images;
 	std::vector<ShaderDefines::Shape>                 shapes;
 
-	ShaderDefines::Globals                            globals;
+	ShaderDefines::Globals                            globals = {};
 	glm::mat4                                         currViewProj;
 	glm::mat4                                         prevViewProj;
 	std::array<glm::vec4, 2>                          subsampleIndices;
@@ -2303,7 +2303,7 @@ void SMAADemo::createShapes() {
 				qz *= reciprocLen;
 				qw *= reciprocLen;
 
-				ShaderDefines::Shape shape;
+				ShaderDefines::Shape shape{};
 				shape.position = glm::vec3((float(x) * shapeDistance) - (bigShapeSide / 2.0f)
 				                         , (float(y) * shapeDistance) - (bigShapeSide / 2.0f)
 				                         , (float(z) * shapeDistance) - (bigShapeSide / 2.0f));
