@@ -252,14 +252,13 @@ struct FrameBase {
 	FrameBase(const FrameBase &)                = delete;
 	FrameBase &operator=(const FrameBase &)     = delete;
 
-	FrameBase(FrameBase &&other) noexcept {
-		lastFrameNum       = other.lastFrameNum;
+	FrameBase(FrameBase &&other) noexcept
+	: lastFrameNum(other.lastFrameNum)
+	, usedRingBufPtr(other.usedRingBufPtr)
+	, doneCallbacks(std::move(other.doneCallbacks))
+	{
 		other.lastFrameNum = 0;
-
-		usedRingBufPtr       = other.usedRingBufPtr;
 		other.usedRingBufPtr = 0;
-
-		doneCallbacks = std::move(other.doneCallbacks);
 	}
 
 	FrameBase &operator=(FrameBase &&other) {
