@@ -2650,7 +2650,7 @@ void RendererImpl::waitForFrame(unsigned int frameIdx) {
 }
 
 
-void RendererImpl::deleteFrameInternal(Frame &f DEBUG_ASSERTED) {
+void RendererImpl::deleteFrameInternal(Frame &f DEBUG_ASSERTED) {  // cppcheck-suppress[functionStatic,constParameterReference] [kept consistent with VulkanRenderer]
 	assert(!f.outstanding);
 }
 

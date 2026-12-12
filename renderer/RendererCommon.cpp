@@ -835,7 +835,7 @@ compilationNeeded:
 			break;
 		}
 
-		char *sourceString   = src.data();
+		char *sourceString   = src.data();  // cppcheck-suppress constVariablePointer -- glslang takes char * const *, cannot be const
 		int sourceLen        = int(src.size());
 		const char *filename = cacheKey.filename.c_str();
 

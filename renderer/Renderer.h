@@ -270,10 +270,10 @@ public:
 	}
 
 
-	Handle(const Handle<T, HandleType> &other)                     = default;
+	Handle(const Handle<T, HandleType> &other)                     = default;  // cppcheck-suppress noExplicitConstructor -- defaulted special member, false positive
 	Handle &operator=(const Handle<T, HandleType> &other) noexcept = default;
 
-	Handle(Handle<T, HandleType> &&other) noexcept                 = default;
+	Handle(Handle<T, HandleType> &&other) noexcept                 = default;  // cppcheck-suppress noExplicitConstructor -- defaulted special member, false positive
 	Handle<T, HandleType> &operator=(Handle<T, HandleType> &&other) noexcept   = default;
 
 

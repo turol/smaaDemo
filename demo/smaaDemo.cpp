@@ -614,7 +614,7 @@ class SMAADemo {
 
 	void setNextAAMethod();
 
-	bool isImageScene() const {
+	bool isImageScene() const {  // cppcheck-suppress unusedPrivateFunction -- kept for symmetry with isShapesScene
 		return activeScene != 0;
 	}
 
@@ -3613,7 +3613,7 @@ void SMAADemo::renderImageScene(RenderPasses rp, DemoRenderGraph::PassResources 
 }
 
 
-void SMAADemo::computeFXAA(RenderPasses /* rp */, DemoRenderGraph::PassResources &r, Rendertargets output) {
+void SMAADemo::computeFXAA(RenderPasses /* rp */, DemoRenderGraph::PassResources &r, Rendertargets output) {  // cppcheck-suppress constParameterCallback -- std::bind callback signature
 	LOG_TODO("use two-pass algorithm from https://github.com/Microsoft/DirectX-Graphics-Samples/blob/master/MiniEngine/Core/Shaders/FXAAPass1CS.hlsli")
 
 	renderer.bindComputePipeline(getCachedPipeline(fxaaComputePipeline, [&] () {
@@ -3650,7 +3650,7 @@ void SMAADemo::computeFXAA(RenderPasses /* rp */, DemoRenderGraph::PassResources
 }
 
 
-void SMAADemo::renderFXAA(RenderPasses rp, DemoRenderGraph::PassResources &r) {
+void SMAADemo::renderFXAA(RenderPasses rp, DemoRenderGraph::PassResources &r) {  // cppcheck-suppress constParameterCallback -- std::bind callback signature
 	renderer.bindGraphicsPipeline(getCachedPipeline(fxaaPipeline, [&] () {
 		std::string qualityString(fxaaQualityLevels[fxaaQuality]);
 
@@ -3685,7 +3685,7 @@ void SMAADemo::renderFXAA(RenderPasses rp, DemoRenderGraph::PassResources &r) {
 }
 
 
-void SMAADemo::renderSeparate(RenderPasses rp, DemoRenderGraph::PassResources &r) {
+void SMAADemo::renderSeparate(RenderPasses rp, DemoRenderGraph::PassResources &r) {  // cppcheck-suppress constParameterCallback -- std::bind callback signature
 	renderer.bindGraphicsPipeline(getCachedPipeline(separatePipeline, [&] () {
 		LOG_TODO("does this need its own DS?")
 		GraphicsPipelineDesc plDesc;
@@ -3706,7 +3706,7 @@ void SMAADemo::renderSeparate(RenderPasses rp, DemoRenderGraph::PassResources &r
 }
 
 
-void SMAADemo::computeSMAAEdges(RenderPasses /* rp */, DemoRenderGraph::PassResources &r, Rendertargets input, Rendertargets output, int pass) {
+void SMAADemo::computeSMAAEdges(RenderPasses /* rp */, DemoRenderGraph::PassResources &r, Rendertargets input, Rendertargets output, int pass) {  // cppcheck-suppress constParameterCallback -- std::bind callback signature
 	LOG_TODO("adapt two-pass algorithm from https://github.com/Microsoft/DirectX-Graphics-Samples/blob/master/MiniEngine/Core/Shaders/FXAAPass1CS.hlsli")
 
 	renderer.bindComputePipeline(getCachedPipeline(smaaComputePipelines.edgePipeline, [&] () {
@@ -3768,7 +3768,7 @@ void SMAADemo::computeSMAAEdges(RenderPasses /* rp */, DemoRenderGraph::PassReso
 }
 
 
-void SMAADemo::renderSMAAEdges(RenderPasses rp, DemoRenderGraph::PassResources &r, Rendertargets input, int pass) {
+void SMAADemo::renderSMAAEdges(RenderPasses rp, DemoRenderGraph::PassResources &r, Rendertargets input, int pass) {  // cppcheck-suppress constParameterCallback -- std::bind callback signature
 	renderer.bindGraphicsPipeline(getCachedPipeline(smaaPipelines.edgePipeline, [&] () {
 		ShaderMacros macros;
 		std::string qualityString(std::string("SMAA_PRESET_") + smaaQualityLevels[smaaQuality]);
@@ -3828,7 +3828,7 @@ void SMAADemo::renderSMAAEdges(RenderPasses rp, DemoRenderGraph::PassResources &
 }
 
 
-void SMAADemo::computeSMAAWeights(RenderPasses /* rp */, DemoRenderGraph::PassResources &r, Rendertargets output, int pass) {
+void SMAADemo::computeSMAAWeights(RenderPasses /* rp */, DemoRenderGraph::PassResources &r, Rendertargets output, int pass) {  // cppcheck-suppress constParameterCallback -- std::bind callback signature
 	renderer.bindComputePipeline(getCachedPipeline(smaaComputePipelines.blendWeightPipeline, [&] () {
 		ShaderMacros macros;
 		std::string qualityString(std::string("SMAA_PRESET_") + smaaQualityLevels[smaaQuality]);
@@ -3877,7 +3877,7 @@ void SMAADemo::computeSMAAWeights(RenderPasses /* rp */, DemoRenderGraph::PassRe
 }
 
 
-void SMAADemo::renderSMAAWeights(RenderPasses rp, DemoRenderGraph::PassResources &r, int pass) {
+void SMAADemo::renderSMAAWeights(RenderPasses rp, DemoRenderGraph::PassResources &r, int pass) {  // cppcheck-suppress constParameterCallback -- std::bind callback signature
 	renderer.bindGraphicsPipeline(getCachedPipeline(smaaPipelines.blendWeightPipeline, [&] () {
 		ShaderMacros macros;
 		std::string qualityString(std::string("SMAA_PRESET_") + smaaQualityLevels[smaaQuality]);
@@ -3923,7 +3923,7 @@ void SMAADemo::renderSMAAWeights(RenderPasses rp, DemoRenderGraph::PassResources
 }
 
 
-void SMAADemo::computeSMAABlend(RenderPasses /* rp */, DemoRenderGraph::PassResources &r, Rendertargets input, Rendertargets output, int pass) {
+void SMAADemo::computeSMAABlend(RenderPasses /* rp */, DemoRenderGraph::PassResources &r, Rendertargets input, Rendertargets output, int pass) {  // cppcheck-suppress constParameterCallback -- std::bind callback signature
 	// full effect
 	renderer.bindComputePipeline(getCachedPipeline(smaaComputePipelines.neighborPipelines[pass], [&] () {
 		ShaderMacros macros;
@@ -3977,7 +3977,7 @@ void SMAADemo::computeSMAABlend(RenderPasses /* rp */, DemoRenderGraph::PassReso
 }
 
 
-void SMAADemo::renderSMAABlend(RenderPasses rp, DemoRenderGraph::PassResources &r, Rendertargets input, int pass) {
+void SMAADemo::renderSMAABlend(RenderPasses rp, DemoRenderGraph::PassResources &r, Rendertargets input, int pass) {  // cppcheck-suppress constParameterCallback -- std::bind callback signature
 	// full effect
 	renderer.bindGraphicsPipeline(getCachedPipeline(smaaPipelines.neighborPipelines[pass], [&] () {
 		ShaderMacros macros;
@@ -4033,7 +4033,7 @@ void SMAADemo::renderSMAABlend(RenderPasses rp, DemoRenderGraph::PassResources &
 }
 
 
-void SMAADemo::renderSMAADebug(RenderPasses rp, DemoRenderGraph::PassResources &r, Rendertargets rt) {
+void SMAADemo::renderSMAADebug(RenderPasses rp, DemoRenderGraph::PassResources &r, Rendertargets rt) {  // cppcheck-suppress constParameterCallback -- std::bind callback signature
 	renderer.bindGraphicsPipeline(getCachedPipeline(blitPipeline, [&] () {
 		GraphicsPipelineDesc plDesc;
 		plDesc.descriptorSetLayout<ColorTexDS>(0)
@@ -4054,7 +4054,7 @@ void SMAADemo::renderSMAADebug(RenderPasses rp, DemoRenderGraph::PassResources &
 }
 
 
-void SMAADemo::renderTemporalAA(RenderPasses rp, DemoRenderGraph::PassResources &r) {
+void SMAADemo::renderTemporalAA(RenderPasses rp, DemoRenderGraph::PassResources &r) {  // cppcheck-suppress constParameterCallback -- std::bind callback signature
 	renderer.bindGraphicsPipeline(getCachedPipeline(temporalAAPipelines[temporalReproject], [&] () {
 		ShaderMacros macros;
 		macros.set("SMAA_REPROJECTION", std::to_string(temporalReproject));
@@ -4805,14 +4805,14 @@ int main(int argc, char *argv[]) {
 #ifndef _MSC_VER
 		logShutdown();
 		// so native dumps core
-		throw;
+		throw;  // cppcheck-suppress throwInEntryPoint -- intentional: rethrow so native dumps core
 #endif
 	} catch (...) {
 		LOG("unknown exception");
 #ifndef _MSC_VER
 		logShutdown();
 		// so native dumps core
-		throw;
+		throw;  // cppcheck-suppress throwInEntryPoint -- intentional: rethrow so native dumps core
 #endif
 	}
 	logShutdown();
