@@ -1149,7 +1149,11 @@ RendererImpl::~RendererImpl() {
 	}
 
 	// wait for all pending frames to finish
+	try {
 	waitForDeviceIdle();
+	} catch (std::exception &e) {
+		LOG_ERROR("waitForDeviceIdle threw in destructor: \"{}\"", e.what());
+	}
 
 	for (unsigned int i = 0; i < frames.size(); i++) {
 		auto &f = frames.at(i);
