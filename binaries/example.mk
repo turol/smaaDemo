@@ -37,6 +37,72 @@ WIN32:=n
 
 
 CFLAGS:=-g -Wall -Wextra -Werror -Wshadow
+CFLAGS+=-Wabi
+CFLAGS+=-Walloca
+CFLAGS+=-Wcast-qual
+CFLAGS+=-Wdisabled-optimization
+CFLAGS+=-Wfloat-conversion
+CFLAGS+=-Wformat-nonliteral
+CFLAGS+=-Wformat-security
+CFLAGS+=-Wformat-signedness
+CFLAGS+=-Wformat-y2k
+CFLAGS+=-Winit-self
+CFLAGS+=-Winvalid-pch
+CFLAGS+=-Winvalid-utf8
+CFLAGS+=-Wkeyword-macro
+CFLAGS+=-Wmissing-include-dirs
+CFLAGS+=-Wmultichar
+CFLAGS+=-Woverlength-strings
+CFLAGS+=-Wpacked
+CFLAGS+=-Wpointer-arith
+CFLAGS+=-Wredundant-decls
+CFLAGS+=-Wstack-protector
+CFLAGS+=-Wtrivial-auto-var-init
+CFLAGS+=-Wundef
+CFLAGS+=-Wunused-macros
+CFLAGS+=-Wvariadic-macros
+CFLAGS+=-Wwrite-strings
+CFLAGS+=-Wzero-as-null-pointer-constant
+
+# GCC only
+ifeq (,$(findstring gcc,$(CC)))
+CFLAGS+=-Walloc-zero
+CFLAGS+=-Wanalyzer-symbol-too-complex
+CFLAGS+=-Wanalyzer-too-complex
+CFLAGS+=-Wauto-profile
+CFLAGS+=-Wduplicated-branches
+CFLAGS+=-Wduplicated-cond
+CFLAGS+=-Wflex-array-member-not-at-end
+CFLAGS+=-Wlogical-op
+CFLAGS+=-Wopenacc-parallelism
+CFLAGS+=-Wshadow=compatible-local
+CFLAGS+=-Wshadow=local
+CFLAGS+=-Wsuggest-attribute=cold
+CFLAGS+=-Wsuggest-attribute=format
+CFLAGS+=-Wsuggest-attribute=noreturn
+CFLAGS+=-Wsuggest-attribute=returns_nonnull
+CFLAGS+=-Wsuggest-final-methods
+CFLAGS+=-Wsuggest-final-types
+CFLAGS+=-Wvector-operation-performance
+endif  # gcc
+
+# TODO: enable these
+#CFLAGS+=-Warith-conversion
+#CFLAGS+=-Wcast-align
+#CFLAGS+=-Wcast-align=strict
+#CFLAGS+=-Wconversion
+#CFLAGS+=-Wdate-time  # problem in pcg-cpp, needs to be fixed upstream?
+#CFLAGS+=-Wdouble-promotion
+#CFLAGS+=-Wfloat-equal
+#CFLAGS+=-Wnull-dereference
+#CFLAGS+=-Wpadded
+#CFLAGS+=-Wsign-conversion
+#CFLAGS+=-Wsuggest-attribute=const
+#CFLAGS+=-Wsuggest-attribute=malloc
+#CFLAGS+=-Wsuggest-attribute=pure
+#CFLAGS+=-Wswitch-default
+#CFLAGS+=-Wuseless-cast
+
 CFLAGS+=-Wno-unused-local-typedefs
 OPTFLAGS:=-O
 OPTFLAGS+=-ffast-math
