@@ -31,7 +31,11 @@ THE SOFTWARE.
 #include "utils/Utils.h"
 
 // must be after vulkan.hpp (in VulkanRenderer.h) or stuff breaks
+#ifdef USE_SDL3
+#include <SDL3/SDL_vulkan.h>
+#else  // USE_SDL3
 #include <SDL_vulkan.h>
+#endif  // USE_SDL3
 
 
 namespace renderer {

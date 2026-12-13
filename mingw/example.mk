@@ -12,7 +12,7 @@ TSAN:=n
 UBSAN:=n
 
 RENDERER:=vulkan
-
+SDL:=2
 GL_LOADER:=glew
 
 

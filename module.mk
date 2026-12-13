@@ -48,6 +48,23 @@ LDFLAGS+=$(LTOLDFLAGS) $(OPTFLAGS)
 endif  # LTO
 
 
+ifeq ($(SDL),2)
+
+CFLAGS+=$(CFLAGS_sdl2) -DUSE_SDL2
+LDLIBS_sdl:=$(LDLIBS_sdl2)
+
+else ifeq ($(SDL),3)
+
+CFLAGS+=$(CFLAGS_sdl3) -DUSE_SDL3
+LDLIBS_sdl:=$(LDLIBS_sdl3)
+
+else  # SDL
+
+$(error "Bad SDL version, 2 and 3 supported")
+
+endif  # SDL
+
+
 LDFLAGS+=$(foreach f, $(PRELOAD_FILES), --preload-file $(TOPDIR)/$(f)@$(f))
 
 

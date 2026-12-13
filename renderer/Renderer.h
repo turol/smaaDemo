@@ -33,7 +33,12 @@ THE SOFTWARE.
 #define GLM_FORCE_DEPTH_ZERO_TO_ONE 1
 #include <glm/glm.hpp>
 
+#ifdef USE_SDL3
+#define SDL_ENABLE_OLD_NAMES  // TODO: remove this
+#include <SDL3/SDL.h>
+#else  // USE_SDL3
 #include <SDL.h>
+#endif  // USE_SDL3
 
 #include <magic_enum/magic_enum.hpp>
 #include <magic_enum/magic_enum_containers.hpp>

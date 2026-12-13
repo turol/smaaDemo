@@ -31,7 +31,11 @@ THE SOFTWARE.
 
 #include "Utils.h"
 
+#ifdef USE_SDL3
+#include <SDL3/SDL.h>
+#else  // USE_SDL3
 #include <SDL.h>
+#endif  // USE_SDL3
 
 
 struct FILEDeleter {

@@ -12,7 +12,7 @@ TSAN:=n
 UBSAN:=n
 
 RENDERER:=vulkan
-
+SDL:=2
 GL_LOADER:=epoxy
 
 INTERNAL_glslang:=y
@@ -38,10 +38,12 @@ WIN32:=n
 
 CFLAGS:=-g -Wall -Wextra -Werror -Wshadow
 CFLAGS+=-Wno-unused-local-typedefs
-# convert -I include path to -isystem to avoid getting warnings from SDL2 headers
-CFLAGS+=$(shell sdl2-config --cflags | sed 's/-I/-isystem/g')
 OPTFLAGS:=-O
 OPTFLAGS+=-ffast-math
+
+# convert -I include path to -isystem to avoid getting warnings from SDL headers
+CFLAGS_sdl2:=$(shell sdl2-config --cflags | sed 's/-I/-isystem/g')
+CFLAGS_sdl3:=$(shell pkg-config --cflags sdl3 | sed 's/-I/-isystem/g')
 
 
 # lazy assignment because CFLAGS is changed later
@@ -54,6 +56,7 @@ CXXFLAGS+=-Wzero-as-null-pointer-constant
 LDFLAGS:=-g -Wl,-rpath,. -Wl,-rpath,/usr/local/lib:./lib32
 LDLIBS:=-lpthread
 LDLIBS_sdl2:=$(shell sdl2-config --libs)
+LDLIBS_sdl3:=$(shell pkg-config --libs sdl3)
 LDLIBS_epoxy:=$(shell pkg-config --libs epoxy)
 LDLIBS_opengl:=-lGL
 LDLIBS_vulkan:=-lvulkan
