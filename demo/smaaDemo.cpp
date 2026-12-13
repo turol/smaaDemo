@@ -2455,18 +2455,18 @@ void SMAADemo::setNextAAMethod() {
 
 
 static void printHelp() {
-	printf(" a                - toggle antialiasing on/off\n");
-	printf(" c                - re-color shapes\n");
-	printf(" d                - cycle through debug visualizations\n");
-	printf(" f                - toggle fullscreen\n");
-	printf(" h                - print help\n");
-	printf(" m                - change antialiasing method\n");
-	printf(" q                - cycle through AA quality levels\n");
-	printf(" t                - toggle temporal antialiasing on/off\n");
-	printf(" v                - toggle vsync\n");
-	printf(" LEFT/RIGHT ARROW - cycle through scenes\n");
-	printf(" SPACE            - toggle shape rotation\n");
-	printf(" ESC              - quit\n");
+	fmt::print(" a                - toggle antialiasing on/off\n");
+	fmt::print(" c                - re-color shapes\n");
+	fmt::print(" d                - cycle through debug visualizations\n");
+	fmt::print(" f                - toggle fullscreen\n");
+	fmt::print(" h                - print help\n");
+	fmt::print(" m                - change antialiasing method\n");
+	fmt::print(" q                - cycle through AA quality levels\n");
+	fmt::print(" t                - toggle temporal antialiasing on/off\n");
+	fmt::print(" v                - toggle vsync\n");
+	fmt::print(" LEFT/RIGHT ARROW - cycle through scenes\n");
+	fmt::print(" SPACE            - toggle shape rotation\n");
+	fmt::print(" ESC              - quit\n");
 }
 
 
@@ -4790,7 +4790,7 @@ int main(int argc, char *argv[]) {
 				} catch (std::exception &e) {
 					LOG("caught std::exception: \"{}\"", e.what());
 					logFlush();
-					printf("caught std::exception: \"%s\"\n", e.what());
+					fmt::print("caught std::exception: \"{}\"\n", e.what());
 					break;
 				} catch (...) {
 					LOG("caught unknown exception");
