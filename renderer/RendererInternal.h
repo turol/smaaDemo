@@ -202,7 +202,8 @@ struct ShaderCacheKey {
 	spv_target_env  spirvEnvironment  = SPV_ENV_UNIVERSAL_1_0;
 	ShaderMacros    macros;
 
-	bool operator==(const ShaderCacheKey &other) const {
+	// GCC 16 -Wnull-dereference gives a false positive if this is inlined
+	HEDLEY_NEVER_INLINE bool operator==(const ShaderCacheKey &other) const {
 		if (stage != other.stage) {
 			return false;
 		}

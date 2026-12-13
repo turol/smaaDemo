@@ -759,7 +759,8 @@ public:
 	ComputePipelineDesc(ComputePipelineDesc &&desc) noexcept            = default;
 	ComputePipelineDesc &operator=(ComputePipelineDesc &&desc) noexcept = default;
 
-	bool operator==(const ComputePipelineDesc &other) const {
+	// GCC 16 -Wnull-dereference gives a false positive if this is inlined
+	HEDLEY_NEVER_INLINE bool operator==(const ComputePipelineDesc &other) const {
 		if (this->computeShaderName != other.computeShaderName) {
 			return false;
 		}
