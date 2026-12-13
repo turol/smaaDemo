@@ -1017,7 +1017,7 @@ public:
 		ResolveMSAA op;
 		op.source = source;
 		op.dest   = dest;
-		operations.push_back(op);
+		operations.emplace_back(std::move(op));
 	}
 
 
