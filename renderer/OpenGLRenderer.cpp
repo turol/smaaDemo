@@ -388,8 +388,7 @@ HEDLEY_CONST static GLenum blendFunc(BlendFunc b) {
 
 	}
 
-	HEDLEY_UNREACHABLE();
-	return GL_NONE;
+	HEDLEY_UNREACHABLE_RETURN(GL_NONE);
 }
 
 
@@ -403,8 +402,7 @@ HEDLEY_CONST static GLenum glIndexFormat(IndexFormat indexFormat) {
 
 	}
 
-	HEDLEY_UNREACHABLE();
-	return GL_NONE;
+	HEDLEY_UNREACHABLE_RETURN(GL_NONE);
 }
 
 
