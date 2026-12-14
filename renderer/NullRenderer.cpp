@@ -228,7 +228,7 @@ DSLayoutHandle Renderer::createDescriptorSetLayout(const DescriptorLayout *layou
 }
 
 
-TextureHandle Renderer::getRenderTargetView(RenderTargetHandle /* handle */, Format /* f */) {
+HEDLEY_CONST TextureHandle Renderer::getRenderTargetView(RenderTargetHandle /* handle */, Format /* f */) {
 	TextureHandle handle;
 
 	return handle;
@@ -280,7 +280,7 @@ void Renderer::setSwapchainDesc(const SwapchainDesc &desc) {
 }
 
 
-glm::uvec2 Renderer::getDrawableSize() const {
+HEDLEY_PURE glm::uvec2 Renderer::getDrawableSize() const {
 	return glm::uvec2(impl->swapchainDesc.width, impl->swapchainDesc.height);
 }
 

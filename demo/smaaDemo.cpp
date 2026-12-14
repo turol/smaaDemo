@@ -195,7 +195,7 @@ static unsigned int msaaSamplesToQuality(unsigned int q) {
 }
 
 
-static unsigned int msaaQualityToSamples(unsigned int n) {
+HEDLEY_PURE static unsigned int msaaQualityToSamples(unsigned int n) {
 	return (1 << (n + 1));
 }
 

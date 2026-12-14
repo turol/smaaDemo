@@ -101,7 +101,7 @@ static const magic_enum::containers::array<DescriptorType, vk::DescriptorType> d
 };
 
 
-static vk::IndexType vulkanIndexFormat(IndexFormat indexFormat) {
+HEDLEY_CONST static vk::IndexType vulkanIndexFormat(IndexFormat indexFormat) {
 	switch (indexFormat) {
 	case IndexFormat::b16:
 		return vk::IndexType::eUint16;
@@ -142,7 +142,7 @@ HEDLEY_PURE static vk::Format vulkanVertexFormat(VtxFormat format, uint8_t count
 }
 
 
-static vk::Format vulkanFormat(Format format) {
+HEDLEY_CONST static vk::Format vulkanFormat(Format format) {
 	switch (format) {
 	case Format::Invalid:
 		HEDLEY_UNREACHABLE_RETURN(vk::Format::eUndefined);
@@ -1192,7 +1192,7 @@ BufferHandle Renderer::createEphemeralBuffer(BufferUsageSet usage, uint32_t size
 }
 
 
-static vk::ImageLayout vulkanColorLayout(Layout l) {
+HEDLEY_CONST static vk::ImageLayout vulkanColorLayout(Layout l) {
 	switch (l) {
 	case Layout::Undefined:
 		return vk::ImageLayout::eUndefined;
@@ -1217,7 +1217,7 @@ static vk::ImageLayout vulkanColorLayout(Layout l) {
 }
 
 
-static vk::ImageLayout vulkanDepthStencilLayout(Layout l) {
+HEDLEY_CONST static vk::ImageLayout vulkanDepthStencilLayout(Layout l) {
 	switch (l) {
 	case Layout::Undefined:
 		return vk::ImageLayout::eUndefined;
@@ -1328,7 +1328,7 @@ FramebufferHandle Renderer::createFramebuffer(const FramebufferDesc &desc) {
 }
 
 
-static vk::SampleCountFlagBits sampleCountFlagsFromNum(unsigned int numSamples) {
+HEDLEY_CONST static vk::SampleCountFlagBits sampleCountFlagsFromNum(unsigned int numSamples) {
 	switch (numSamples) {
 	case 1:
 		return vk::SampleCountFlagBits::e1;
@@ -1635,7 +1635,7 @@ RenderPassHandle Renderer::createRenderPass(const RenderPassDesc &desc) {
 }
 
 
-static vk::BlendFactor vulkanBlendFactor(BlendFunc b) {
+HEDLEY_CONST static vk::BlendFactor vulkanBlendFactor(BlendFunc b) {
 	switch (b) {
 	case BlendFunc::Zero:
 		return vk::BlendFactor::eZero;
@@ -2145,7 +2145,7 @@ RenderTargetHandle Renderer::createRenderTarget(const RenderTargetDesc &desc) {
 }
 
 
-static vk::Filter vulkanFiltermode(FilterMode m) {
+HEDLEY_CONST static vk::Filter vulkanFiltermode(FilterMode m) {
 	switch (m) {
 	case FilterMode::Nearest:
         return vk::Filter::eNearest;
@@ -2540,7 +2540,7 @@ static const std::array<vk::PresentModeKHR, numPresentModes> nonVSyncModes
    , vk::PresentModeKHR::eFifo }};
 
 
-static const std::array<vk::PresentModeKHR, numPresentModes> &vsyncMode(VSync mode) {
+HEDLEY_CONST static const std::array<vk::PresentModeKHR, numPresentModes> &vsyncMode(VSync mode) {
 	switch (mode) {
 	case VSync::On:
 		return vsyncModes;

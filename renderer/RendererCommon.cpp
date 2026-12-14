@@ -248,7 +248,7 @@ HEDLEY_PURE bool GraphicsPipelineDesc::VertexBuf::operator!=(const VertexBuf &ot
 }
 
 
-bool GraphicsPipelineDesc::operator==(const GraphicsPipelineDesc &other) const {
+HEDLEY_PURE bool GraphicsPipelineDesc::operator==(const GraphicsPipelineDesc &other) const {
 	if (this->vertexShaderName   != other.vertexShaderName) {
 		return false;
 	}

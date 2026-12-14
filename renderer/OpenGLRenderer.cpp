@@ -369,7 +369,7 @@ GLuint RendererImpl::createShader(GLenum type, const std::string &name, const Sh
 }
 
 
-static GLenum blendFunc(BlendFunc b) {
+HEDLEY_CONST static GLenum blendFunc(BlendFunc b) {
 	switch (b) {
 	case BlendFunc::Zero:
 		return GL_ZERO;
@@ -393,7 +393,7 @@ static GLenum blendFunc(BlendFunc b) {
 }
 
 
-static GLenum glIndexFormat(IndexFormat indexFormat) {
+HEDLEY_CONST static GLenum glIndexFormat(IndexFormat indexFormat) {
 	switch (indexFormat) {
 	case IndexFormat::b16:
 		return GL_UNSIGNED_SHORT;
@@ -408,7 +408,7 @@ static GLenum glIndexFormat(IndexFormat indexFormat) {
 }
 
 
-static unsigned int glIndexSize(IndexFormat indexFormat) {
+HEDLEY_PURE static unsigned int glIndexSize(IndexFormat indexFormat) {
 	switch (indexFormat) {
 	case IndexFormat::b16:
 		return 2;
@@ -2205,7 +2205,7 @@ DSLayoutHandle Renderer::createDescriptorSetLayout(const DescriptorLayout *layou
 }
 
 
-TextureHandle Renderer::getRenderTargetView(RenderTargetHandle handle, Format f) {
+HEDLEY_PURE TextureHandle Renderer::getRenderTargetView(RenderTargetHandle handle, Format f) {
 	const auto &rt = impl->renderTargets.get(handle);
 
 	TextureHandle result;
@@ -3043,7 +3043,7 @@ void Renderer::bindDescriptorSet(PipelineType /* bindPoint */, unsigned int inde
 }
 
 
-bool RendererImpl::isRenderPassCompatible(const RenderPass &pass, const Framebuffer &fb) {
+HEDLEY_PURE bool RendererImpl::isRenderPassCompatible(const RenderPass &pass, const Framebuffer &fb) {
 	if (pass.desc.numSamples_ != fb.numSamples) {
 		return false;
 	}
