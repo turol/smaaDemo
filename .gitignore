@@ -7,6 +7,10 @@ vgcore.*
 *.trace
 local.mk
 
+compile_commands.json
+cppcheck.log
+tidy.log
+
 *.exe
 *.dll
 
