@@ -80,8 +80,11 @@ CFLAGS_WARN_GCC_ONLY+=-Wopenacc-parallelism
 CFLAGS_WARN_GCC_ONLY+=-Wshadow=compatible-local
 CFLAGS_WARN_GCC_ONLY+=-Wshadow=local
 CFLAGS_WARN_GCC_ONLY+=-Wsuggest-attribute=cold
+CFLAGS_WARN_GCC_ONLY+=-Wsuggest-attribute=const
 CFLAGS_WARN_GCC_ONLY+=-Wsuggest-attribute=format
+CFLAGS_WARN_GCC_ONLY+=-Wsuggest-attribute=malloc
 CFLAGS_WARN_GCC_ONLY+=-Wsuggest-attribute=noreturn
+CFLAGS_WARN_GCC_ONLY+=-Wsuggest-attribute=pure
 CFLAGS_WARN_GCC_ONLY+=-Wsuggest-final-methods
 CFLAGS_WARN_GCC_ONLY+=-Wsuggest-final-types
 CFLAGS_WARN_GCC_ONLY+=-Wvector-operation-performance
@@ -89,18 +92,15 @@ CFLAGS_WARN_GCC_ONLY+=-Wvector-operation-performance
 CFLAGS_WARN_CLANG_ONLY:=  # TODO: stuff here
 
 # TODO: enable these
-#CFLAGS+=-Walloc-zero
+#CFLAGS+=-Walloc-zero  # warning from stb_image with ubsan enabled, even with -w
 #CFLAGS+=-Wcast-align=strict
 #CFLAGS+=-Wconversion
 #CFLAGS+=-Wdate-time  # problem in pcg-cpp, needs to be fixed upstream?
 #CFLAGS+=-Wdouble-promotion
 #CFLAGS+=-Wfloat-equal
-#CFLAGS+=-Wnull-dereference
+#CFLAGS+=-Wnull-dereference  # lots of false positive from stl
 #CFLAGS+=-Wpadded
 #CFLAGS+=-Wsign-conversion
-#CFLAGS+=-Wsuggest-attribute=const
-#CFLAGS+=-Wsuggest-attribute=malloc
-#CFLAGS+=-Wsuggest-attribute=pure
 #CFLAGS+=-Wsuggest-attribute=returns_nonnull
 #CFLAGS+=-Wswitch-default
 #CFLAGS+=-Wuseless-cast
