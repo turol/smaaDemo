@@ -24,6 +24,8 @@ THE SOFTWARE.
 #include "RendererInternal.h"
 #include "utils/Utils.h"
 
+#include <cstring>
+
 #include <algorithm>
 #include <charconv>
 #include <string_view>
@@ -1280,7 +1282,7 @@ HEDLEY_PURE bool RenderPassDesc::operator==(const RenderPassDesc &other) const {
 		return false;
 	}
 
-	if (this->depthStencil_.passBegin == PassBegin::Clear && this->depthStencil_.clearValue.x != other.depthStencil_.clearValue.x) {
+	if (this->depthStencil_.passBegin == PassBegin::Clear && std::memcmp(&this->depthStencil_.clearValue.x, &other.depthStencil_.clearValue.x, sizeof(float)) != 0) {
 		return false;
 	}
 
