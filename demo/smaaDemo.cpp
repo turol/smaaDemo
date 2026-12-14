@@ -2420,7 +2420,7 @@ void SMAADemo::setTemporalAA(bool enabled) {
 }
 
 
-bool SMAADemo::isAAMethodSupported(AAMethod method) const {
+HEDLEY_PURE bool SMAADemo::isAAMethodSupported(AAMethod method) const {
 	switch (method) {
 	case AAMethod::MSAA:
 		return (maxMSAAQuality > 1);

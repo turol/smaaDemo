@@ -123,7 +123,7 @@ public:
 	}
 
 
-	T &get(HandleType handle) LIFETIMEBOUND {
+	HEDLEY_PURE T &get(HandleType handle) LIFETIMEBOUND {
 		assert(handle.handle != 0);
 
 		auto it = resources.find(handle.handle);
@@ -203,7 +203,7 @@ struct ShaderCacheKey {
 	ShaderMacros    macros;
 
 	// GCC 16 -Wnull-dereference gives a false positive if this is inlined
-	HEDLEY_NEVER_INLINE bool operator==(const ShaderCacheKey &other) const {
+	HEDLEY_NEVER_INLINE HEDLEY_PURE bool operator==(const ShaderCacheKey &other) const {
 		if (stage != other.stage) {
 			return false;
 		}

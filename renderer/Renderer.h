@@ -591,7 +591,7 @@ public:
 		std::sort(impl.begin(), impl.end());
 	}
 
-	bool operator!=(const ShaderMacros &other) const {
+	HEDLEY_PURE bool operator!=(const ShaderMacros &other) const {
 		return this->impl != other.impl;
 	}
 
@@ -760,7 +760,7 @@ public:
 	ComputePipelineDesc &operator=(ComputePipelineDesc &&desc) noexcept = default;
 
 	// GCC 16 -Wnull-dereference gives a false positive if this is inlined
-	HEDLEY_NEVER_INLINE bool operator==(const ComputePipelineDesc &other) const {
+	HEDLEY_NEVER_INLINE HEDLEY_PURE bool operator==(const ComputePipelineDesc &other) const {
 		if (this->computeShaderName != other.computeShaderName) {
 			return false;
 		}

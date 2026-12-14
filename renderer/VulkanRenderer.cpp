@@ -115,7 +115,7 @@ static vk::IndexType vulkanIndexFormat(IndexFormat indexFormat) {
 }
 
 
-static vk::Format vulkanVertexFormat(VtxFormat format, uint8_t count) {
+HEDLEY_PURE static vk::Format vulkanVertexFormat(VtxFormat format, uint8_t count) {
 	switch (format) {
 	case VtxFormat::Float:
 		switch (count) {
@@ -198,7 +198,7 @@ static vk::Format vulkanFormat(Format format) {
 }
 
 
-vk::BufferUsageFlags vulkanBufferUsage(BufferUsageSet usage) {
+HEDLEY_CONST vk::BufferUsageFlags vulkanBufferUsage(BufferUsageSet usage) {
 	vk::BufferUsageFlags flags;
 
 	magic_enum::enum_for_each<BufferUsage>([&] (auto u) {
@@ -2401,7 +2401,7 @@ DSLayoutHandle Renderer::createDescriptorSetLayout(const DescriptorLayout *layou
 }
 
 
-TextureHandle Renderer::getRenderTargetView(RenderTargetHandle handle, Format f) {
+HEDLEY_PURE TextureHandle Renderer::getRenderTargetView(RenderTargetHandle handle, Format f) {
 	const auto &rt = impl->renderTargets.get(handle);
 
 	TextureHandle result;
@@ -3796,7 +3796,7 @@ void Renderer::bindDescriptorSet(PipelineType bindPoint, unsigned int dsIndex, D
 }
 
 
-bool RendererImpl::isRenderPassCompatible(const RenderPass &pass, const Framebuffer &fb) {
+HEDLEY_PURE bool RendererImpl::isRenderPassCompatible(const RenderPass &pass, const Framebuffer &fb) {
 	if (pass.desc.numSamples_ != fb.numSamples) {
 		return false;
 	}
@@ -4111,7 +4111,7 @@ void Renderer::endDebugGroup(DebugGroupHandle &&g) {
 
 namespace std {
 
-	size_t hash<renderer::PipelineLayoutKey>::operator()(const renderer::PipelineLayoutKey &key) const {
+	HEDLEY_PURE size_t hash<renderer::PipelineLayoutKey>::operator()(const renderer::PipelineLayoutKey &key) const {
 		size_t h = 0;
 		hashCombine(h, key.layoutCount);
 		for (size_t i = 0; i < key.layoutCount; i++) {

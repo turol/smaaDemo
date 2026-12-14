@@ -43,12 +43,12 @@ THE SOFTWARE.
 namespace renderer {
 
 
-auto format_as(ShaderLanguage language) {
+HEDLEY_CONST auto format_as(ShaderLanguage language) {
 	return magic_enum::enum_name(language);
 }
 
 
-auto format_as(ShaderStage stage) {
+HEDLEY_CONST auto format_as(ShaderStage stage) {
 	return magic_enum::enum_name(stage);
 }
 
@@ -62,7 +62,7 @@ auto format_as(ShaderCacheKey cacheKey) {
 }
 
 
-bool isColorFormat(Format format) {
+HEDLEY_CONST bool isColorFormat(Format format) {
 	switch (format) {
 	case Format::Invalid:
 		HEDLEY_UNREACHABLE_RETURN(false);
@@ -92,7 +92,7 @@ bool isColorFormat(Format format) {
 }
 
 
-bool isDepthFormat(Format format) {
+HEDLEY_CONST bool isDepthFormat(Format format) {
 	switch (format) {
 	case Format::Invalid:
 		HEDLEY_UNREACHABLE_RETURN(false);
@@ -122,7 +122,7 @@ bool isDepthFormat(Format format) {
 }
 
 
-bool issRGBFormat(Format format) {
+HEDLEY_CONST bool issRGBFormat(Format format) {
 	switch (format) {
 	case Format::Invalid:
 		HEDLEY_UNREACHABLE_RETURN(false);
@@ -154,7 +154,7 @@ bool issRGBFormat(Format format) {
 }
 
 
-uint32_t formatSize(Format format) {
+HEDLEY_CONST uint32_t formatSize(Format format) {
 	switch (format) {
 	case Format::Invalid:
 		HEDLEY_UNREACHABLE_RETURN(4);
@@ -208,7 +208,7 @@ uint32_t formatSize(Format format) {
 }
 
 
-bool GraphicsPipelineDesc::VertexAttr::operator==(const VertexAttr &other) const {
+HEDLEY_PURE bool GraphicsPipelineDesc::VertexAttr::operator==(const VertexAttr &other) const {
 	if (this->bufBinding != other.bufBinding) {
 		return false;
 	}
@@ -229,12 +229,12 @@ bool GraphicsPipelineDesc::VertexAttr::operator==(const VertexAttr &other) const
 }
 
 
-bool GraphicsPipelineDesc::VertexAttr::operator!=(const VertexAttr &other) const {
+HEDLEY_PURE bool GraphicsPipelineDesc::VertexAttr::operator!=(const VertexAttr &other) const {
 	return !(*this == other);
 }
 
 
-bool GraphicsPipelineDesc::VertexBuf::operator==(const VertexBuf &other) const {
+HEDLEY_PURE bool GraphicsPipelineDesc::VertexBuf::operator==(const VertexBuf &other) const {
 	if (this->stride != other.stride) {
 		return false;
 	}
@@ -243,7 +243,7 @@ bool GraphicsPipelineDesc::VertexBuf::operator==(const VertexBuf &other) const {
 }
 
 
-bool GraphicsPipelineDesc::VertexBuf::operator!=(const VertexBuf &other) const {
+HEDLEY_PURE bool GraphicsPipelineDesc::VertexBuf::operator!=(const VertexBuf &other) const {
 	return !(*this == other);
 }
 
@@ -971,17 +971,17 @@ Renderer::~Renderer() {
 }
 
 
-unsigned int Renderer::getCurrentRefreshRate() const {
+HEDLEY_PURE unsigned int Renderer::getCurrentRefreshRate() const {
 	return impl->currentRefreshRate;
 }
 
 
-unsigned int Renderer::getMaxRefreshRate() const {
+HEDLEY_PURE unsigned int Renderer::getMaxRefreshRate() const {
 	return impl->maxRefreshRate;
 }
 
 
-bool Renderer::getSynchronizationDebugMode() const {
+HEDLEY_PURE bool Renderer::getSynchronizationDebugMode() const {
 	return impl->synchronizationDebugMode;
 }
 
@@ -991,7 +991,7 @@ void Renderer::setSynchronizationDebugMode(bool mode) {
 }
 
 
-const RendererFeatures &Renderer::getFeatures() const {
+HEDLEY_PURE const RendererFeatures &Renderer::getFeatures() const {
 	return impl->features;
 }
 
@@ -1052,7 +1052,7 @@ unsigned int RendererImpl::ringBufferAllocate(unsigned int size, unsigned int al
 
 
 
-bool Renderer::isSwapchainDirty() const {
+HEDLEY_PURE bool Renderer::isSwapchainDirty() const {
 	return impl->swapchainDirty;
 }
 
@@ -1237,7 +1237,7 @@ size_t GraphicsPipelineDesc::hashValue() const {
 }
 
 
-bool RenderPassDesc::operator==(const RenderPassDesc &other) const {
+HEDLEY_PURE bool RenderPassDesc::operator==(const RenderPassDesc &other) const {
 	if (this->depthStencil_.format != other.depthStencil_.format) {
 		return false;
 	}

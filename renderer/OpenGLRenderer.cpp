@@ -421,7 +421,7 @@ static unsigned int glIndexSize(IndexFormat indexFormat) {
 	HEDLEY_UNREACHABLE_RETURN(0);
 }
 
-static GLenum glTexFormat(Format format) {
+HEDLEY_CONST static GLenum glTexFormat(Format format) {
 	switch (format) {
 	case Format::Invalid:
 		HEDLEY_UNREACHABLE();
@@ -480,7 +480,7 @@ static GLenum glTexFormat(Format format) {
 }
 
 
-static GLenum glTexBaseFormat(Format format) {
+HEDLEY_CONST static GLenum glTexBaseFormat(Format format) {
 	switch (format) {
 	case Format::Invalid:
 		HEDLEY_UNREACHABLE();

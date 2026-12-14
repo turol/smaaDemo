@@ -148,7 +148,7 @@ static inline uint32_t nextPow2(unsigned int v) {
 }
 
 
-static inline uint64_t gcd(uint64_t a, uint64_t b) {
+HEDLEY_CONST static inline uint64_t gcd(uint64_t a, uint64_t b) {
 	while (a != 0) {
 		uint64_t c = a;
 		a = b % a;
