@@ -3279,7 +3279,7 @@ void SMAADemo::mainLoopIteration() {
 		LOG_TODO("increasing rotation period can make shapes spin backwards")
 		const uint64_t rotationPeriod = rotationPeriodSeconds * 1000000000ULL;
 		rotationTime   = rotationTime % rotationPeriod;
-		cameraRotation = float(M_PI * 2.0f * rotationTime) / rotationPeriod;
+		cameraRotation = float(M_PI * 2.0 * double(rotationTime)) / rotationPeriod;
 	}
 
 	if (antialiasing && temporalAA && isShapesScene()) {
@@ -3410,7 +3410,7 @@ void SMAADemo::renderShapeScene(RenderPasses rp, DemoRenderGraph::PassResources 
 
 	glm::mat4 model  = glm::rotate(glm::mat4(1.0f), cameraRotation, glm::vec3(0.0f, 1.0f, 0.0f));
 	glm::mat4 view   = glm::lookAt(glm::vec3(cameraDistance, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 1.0f, 0.0f));
-	glm::mat4 proj   = glm::infinitePerspective(float(fovDegrees * M_PI * 2.0f / 360.0f), float(windowWidth) / windowHeight, nearPlane);
+	glm::mat4 proj   = glm::infinitePerspective(float(double(fovDegrees) * M_PI * 2.0 / 360.0), float(windowWidth) / windowHeight, nearPlane);
 	glm::mat4 viewProj = proj * view * model;
 
 	// temporal jitter
@@ -3546,7 +3546,7 @@ void SMAADemo::renderShapeScene(RenderPasses rp, DemoRenderGraph::PassResources 
 				rotationQuat.z = shape.rotation.z;
 				glm::vec3 uv   = glm::cross(rotationQuat, v.pos);
 				glm::vec3 uuv  = glm::cross(rotationQuat, uv);
-				uv *= (2.0 * shape.rotation.w);
+				uv *= (2.0f * shape.rotation.w);
 				uuv *= 2.0;
 				v.pos = v.pos + uv + uuv;
 
@@ -4553,8 +4553,8 @@ void SMAADemo::updateGUI(uint64_t elapsed) {
 
 			ImGui::Separator();
 			LOG_TODO("measure actual GPU time")
-			ImGui::LabelText("FPS", "%.1f", io.Framerate);
-			ImGui::LabelText("Frame time ms", "%.1f", 1000.0f / io.Framerate);
+			ImGui::LabelText("FPS", "%.1f", double(io.Framerate));
+			ImGui::LabelText("Frame time ms", "%.1f", double(1000.0f / io.Framerate));
 		}
 
 		if (ImGui::Button("Quit")) {
