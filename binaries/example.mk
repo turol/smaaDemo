@@ -39,6 +39,7 @@ WIN32:=n
 CFLAGS:=-g -Wall -Wextra -Werror -Wshadow
 CFLAGS+=-Wabi
 CFLAGS+=-Walloca
+CFLAGS+=-Wcast-align
 CFLAGS+=-Wcast-qual
 CFLAGS+=-Wdisabled-optimization
 CFLAGS+=-Wfloat-conversion
@@ -64,31 +65,31 @@ CFLAGS+=-Wvariadic-macros
 CFLAGS+=-Wwrite-strings
 CFLAGS+=-Wzero-as-null-pointer-constant
 
-# GCC only
-ifeq (,$(findstring gcc,$(CC)))
-CFLAGS+=-Walloc-zero
-CFLAGS+=-Wanalyzer-symbol-too-complex
-CFLAGS+=-Wanalyzer-too-complex
-CFLAGS+=-Wauto-profile
-CFLAGS+=-Wduplicated-branches
-CFLAGS+=-Wduplicated-cond
-CFLAGS+=-Wflex-array-member-not-at-end
-CFLAGS+=-Wlogical-op
-CFLAGS+=-Wopenacc-parallelism
-CFLAGS+=-Wshadow=compatible-local
-CFLAGS+=-Wshadow=local
-CFLAGS+=-Wsuggest-attribute=cold
-CFLAGS+=-Wsuggest-attribute=format
-CFLAGS+=-Wsuggest-attribute=noreturn
-CFLAGS+=-Wsuggest-attribute=returns_nonnull
-CFLAGS+=-Wsuggest-final-methods
-CFLAGS+=-Wsuggest-final-types
-CFLAGS+=-Wvector-operation-performance
-endif  # gcc
+# compiler-specific warning options
+# can't check compiler here, it might be overridden by local.mk
+CFLAGS_WARN_GCC_ONLY:=
+CFLAGS_WARN_GCC_ONLY+=-Wanalyzer-symbol-too-complex
+CFLAGS_WARN_GCC_ONLY+=-Wanalyzer-too-complex
+CFLAGS_WARN_GCC_ONLY+=-Warith-conversion
+CFLAGS_WARN_GCC_ONLY+=-Wauto-profile
+CFLAGS_WARN_GCC_ONLY+=-Wduplicated-branches
+CFLAGS_WARN_GCC_ONLY+=-Wduplicated-cond
+CFLAGS_WARN_GCC_ONLY+=-Wflex-array-member-not-at-end
+CFLAGS_WARN_GCC_ONLY+=-Wlogical-op
+CFLAGS_WARN_GCC_ONLY+=-Wopenacc-parallelism
+CFLAGS_WARN_GCC_ONLY+=-Wshadow=compatible-local
+CFLAGS_WARN_GCC_ONLY+=-Wshadow=local
+CFLAGS_WARN_GCC_ONLY+=-Wsuggest-attribute=cold
+CFLAGS_WARN_GCC_ONLY+=-Wsuggest-attribute=format
+CFLAGS_WARN_GCC_ONLY+=-Wsuggest-attribute=noreturn
+CFLAGS_WARN_GCC_ONLY+=-Wsuggest-final-methods
+CFLAGS_WARN_GCC_ONLY+=-Wsuggest-final-types
+CFLAGS_WARN_GCC_ONLY+=-Wvector-operation-performance
+
+CFLAGS_WARN_CLANG_ONLY:=  # TODO: stuff here
 
 # TODO: enable these
-#CFLAGS+=-Warith-conversion
-#CFLAGS+=-Wcast-align
+#CFLAGS+=-Walloc-zero
 #CFLAGS+=-Wcast-align=strict
 #CFLAGS+=-Wconversion
 #CFLAGS+=-Wdate-time  # problem in pcg-cpp, needs to be fixed upstream?
@@ -100,6 +101,7 @@ endif  # gcc
 #CFLAGS+=-Wsuggest-attribute=const
 #CFLAGS+=-Wsuggest-attribute=malloc
 #CFLAGS+=-Wsuggest-attribute=pure
+#CFLAGS+=-Wsuggest-attribute=returns_nonnull
 #CFLAGS+=-Wswitch-default
 #CFLAGS+=-Wuseless-cast
 

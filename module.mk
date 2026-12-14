@@ -67,6 +67,17 @@ endif  # SDL
 
 LDFLAGS+=$(foreach f, $(PRELOAD_FILES), --preload-file $(TOPDIR)/$(f)@$(f))
 
+# compiler-specific warnings
+ifneq (,$(findstring gcc,$(CC)))
+
+CFLAGS+=$(CFLAGS_WARN_GCC_ONLY)
+
+else  # GCC
+
+# assume anything not GCC is clang
+CFLAGS+=$(CFLAGS_WARN_CLANG_ONLY)
+
+endif  # GCC
 
 CFLAGS+=$(OPTFLAGS)
 
