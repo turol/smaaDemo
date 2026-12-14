@@ -26,15 +26,14 @@ THE SOFTWARE.
 #include <cinttypes>
 #include <cstdio>
 
+#include <algorithm>
 #include <charconv>
 #include <chrono>
-#include <thread>
-
-#include <algorithm>
 #include <functional>
 #include <limits>
 #include <memory>
 #include <stdexcept>
+#include <thread>
 #include <vector>
 
 // Enable this occasionally to check for obsolete ImGUI functionality
