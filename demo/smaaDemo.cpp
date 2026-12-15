@@ -3375,6 +3375,10 @@ void SMAADemo::renderShapeScene(RenderPasses rp, DemoRenderGraph::PassResources 
 		glm::vec3  col;
 	};
 
+	const unsigned int windowWidth  = rendererDesc.swapchain.width;
+	const unsigned int windowHeight = rendererDesc.swapchain.height;
+	renderer.setViewport(0, 0, windowWidth, windowHeight);
+
 	renderer.bindGraphicsPipeline(getCachedPipeline(shapePipeline, [&] () {
 		std::string name = "shapes";
 		if (numSamples > 1) {
@@ -3397,9 +3401,6 @@ void SMAADemo::renderShapeScene(RenderPasses rp, DemoRenderGraph::PassResources 
 
 		return renderGraph.createGraphicsPipeline(renderer, rp, plDesc);
 	} ));
-
-	const unsigned int windowWidth  = rendererDesc.swapchain.width;
-	const unsigned int windowHeight = rendererDesc.swapchain.height;
 
 	LOG_TODO("better calculation, and check shape size (side is sqrt(3) currently)")
 	const float shapeDiameter = sqrtf(3.0f);
@@ -3438,8 +3439,6 @@ void SMAADemo::renderShapeScene(RenderPasses rp, DemoRenderGraph::PassResources 
 	currViewProj         = viewProj;
 	globals.viewProj     = currViewProj;
 	globals.prevViewProj = prevViewProj;
-
-	renderer.setViewport(0, 0, windowWidth, windowHeight);
 
 	if (shapeNumVertices == 0) {
 		if (shapeVertexBuffer) {
