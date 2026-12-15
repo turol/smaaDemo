@@ -2831,7 +2831,7 @@ void RendererImpl::waitForDeviceIdle() {
 	device.waitIdle();
 
 	for (auto &r : deleteResources) {
-		this->deleteResourceInternal(const_cast<Resource &>(r));
+		this->deleteResourceInternal(r);
 	}
 	deleteResources.clear();
 }
@@ -3233,7 +3233,7 @@ void RendererImpl::cleanupFrame(unsigned int frameIdx) {
 	device.resetDescriptorPool(frame.dsPool);
 
 	for (auto &r : frame.deleteResources) {
-		this->deleteResourceInternal(const_cast<Resource &>(r));
+		this->deleteResourceInternal(r);
 	}
 	frame.deleteResources.clear();
 
