@@ -39,7 +39,7 @@ public:
 
 	public:
 
-		TextureHandle get(RT rt, Format fmt = Format::Invalid) const {
+		HEDLEY_PURE TextureHandle get(RT rt, Format fmt = Format::Invalid) const {
 			std::pair<RT, Format> p;
 			p.first  = rt;
 			p.second = fmt;
