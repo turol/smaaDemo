@@ -42,7 +42,9 @@ CFLAGS+=-Walloca
 CFLAGS+=-Wcast-align
 CFLAGS+=-Wcast-qual
 CFLAGS+=-Wdisabled-optimization
+CFLAGS+=-Wdouble-promotion
 CFLAGS+=-Wfloat-conversion
+CFLAGS+=-Wfloat-equal
 CFLAGS+=-Wformat-nonliteral
 CFLAGS+=-Wformat-security
 CFLAGS+=-Wformat-signedness
@@ -93,15 +95,13 @@ CFLAGS_WARN_CLANG_ONLY:=  # TODO: stuff here
 
 # TODO: enable these
 #CFLAGS+=-Walloc-zero  # warning from stb_image with ubsan enabled, even with -w
-#CFLAGS+=-Wcast-align=strict
-#CFLAGS+=-Wconversion
+#CFLAGS+=-Wcast-align=strict  # false positive in VulkanRenderer.cpp, casting pointer with known alignment
+#CFLAGS+=-Wconversion  # lots of these
 #CFLAGS+=-Wdate-time  # problem in pcg-cpp, needs to be fixed upstream?
-#CFLAGS+=-Wdouble-promotion
-#CFLAGS+=-Wfloat-equal
 #CFLAGS+=-Wnull-dereference  # lots of false positive from stl
 #CFLAGS+=-Wpadded
 #CFLAGS+=-Wsign-conversion
-#CFLAGS+=-Wsuggest-attribute=returns_nonnull
+#CFLAGS+=-Wsuggest-attribute=returns_nonnull  # complains even with the attribute present
 #CFLAGS+=-Wswitch-default
 #CFLAGS+=-Wuseless-cast
 
