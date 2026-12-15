@@ -2828,6 +2828,13 @@ void RendererImpl::waitForDeviceIdle() {
 		assert(count == fences.size());
 	}
 
+	for (auto &frame : frames) {
+		for (auto &cb : frame.doneCallbacks) {
+			cb();
+		}
+		frame.doneCallbacks.clear();
+	}
+
 	device.waitIdle();
 
 	for (auto &r : deleteResources) {
